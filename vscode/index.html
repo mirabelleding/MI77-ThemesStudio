@@ -1310,7 +1310,7 @@
       'editor.background': '#1a1a1a', 'sideBar.background': '#1a1a1a', 'activityBar.background': '#1a1a1a', 'panel.background': '#1a1a1a', 'terminal.background': '#1a1a1a', 'titleBar.activeBackground': '#1a1a1a', 'statusBar.background': '#1a1a1a', 'editor.foreground': '#E6E6E6', 'editorLineNumber.foreground': '#555B66', 'editorLineNumber.activeForeground': '#C8A7F0', 'editorCursor.foreground': '#E6E6E6', 'editor.selectionBackground': '#343842', 'editor.lineHighlightBackground': '#191C21'
     };
     const syntax = { namespace: '#c3a5ff', 'class.typeHint:python': '#98eae2', class: '#fca875', function: '#c3a5ff', member: '#c3a5ff', property: '#ffe5f8', parameter: '#fbdef3', selfParameter: '#ffb98e', clsParameter: '#fbdef3', variable: '#ffe5f8', 'variable.readonly': '#7aafff', '*.decorator': '#94bfff', keyword: '#F0A6CA', number: '#F0A6CA' };
-    const fallback = { Comments: '#777777', Strings: '#c0d8ed', Docstrings: '#a9d5fa', Keywords: '#F0A6CA', Numbers: '#F0A6CA', Builtins: '#7FDBCA', 'Decorators': '#94bfff', 'Function calls': '#c0a4fa', Namespace: '#C3A5FF', Class: '#FCA875', 'Class Attribute': '#ffb98e' };
+    const fallback = { Comments: '#777777', Strings: '#c0d8ed', Docstrings: '#a9d5fa', Keywords: '#F0A6CA', Numbers: '#F0A6CA', Builtins: '#7FDBCA', 'Decorators': '#94bfff', 'Function calls': '#c0a4fa', Namespace: '#C3A5FF', Class: '#FCA875', 'Class Attribute': '#ffb98e', 'Markdown Quotes': '#F0A6CA' };
     const palette = { workbench, syntax, fallback };
     const presets = [{ name: 'MI77-Palette', data: palette }];
     let state = deepClone(palette), group = 'syntax', active = 'MI77-Palette', editorFile = 'python';
@@ -1367,9 +1367,12 @@
         if (type === 'class') return index < 3 ? generic : (state.fallback.Class || generic);
         if (type === 'function' || type === 'member') return state.fallback['Function calls'] || generic;
         if (type === 'namespace') return generic;
+        if (type === 'markdownQuote') return state.fallback['Markdown Quotes'] || generic;
         return generic;
       };
       const markdownLines = [
+        '<span data-md-token="markdownQuote">&gt; logic with serendipities.</span>',
+        '',
         '<span class="fence">&#96;&#96;&#96;python</span>',
         ...lines.map((line, i) => line.replace(/<span data-token="([^"]+)">([\s\S]*?)<\/span>/g, (match, type, text) => `<span data-md-token="${type}" data-source-line="${i}">${text}</span>`)),
         '<span class="fence">&#96;&#96;&#96;</span>'
@@ -1378,7 +1381,7 @@
       const inSettings = editorFile === 'settings';
       const displayLines = inSettings ? generate().split('\n').map(esc) : (inMarkdown ? markdownLines : lines);
       if (el('codeArea').dataset.initialized !== editorFile || inSettings) {
-        el('codeArea').innerHTML = displayLines.map((line, i) => `<div class="code-line ${i === (inMarkdown ? 17 : 16) ? 'current' : ''}"><span class="line-num">${i + 1}</span><span class="line-code" contenteditable="true" spellcheck="false" aria-label="Editable ${inSettings ? 'JSON' : (inMarkdown ? 'Markdown' : 'Python')} sample line ${i + 1}">${line || ' '}</span></div>`).join('');
+        el('codeArea').innerHTML = displayLines.map((line, i) => `<div class="code-line ${i === (inMarkdown ? 19 : 16) ? 'current' : ''}"><span class="line-num">${i + 1}</span><span class="line-code" contenteditable="true" spellcheck="false" aria-label="Editable ${inSettings ? 'JSON' : (inMarkdown ? 'Markdown' : 'Python')} sample line ${i + 1}">${line || ' '}</span></div>`).join('');
         el('codeArea').dataset.initialized = editorFile;
         if (!el('codeArea').dataset.eventsAttached) {
           el('codeArea').addEventListener('focusin', event => {
@@ -1395,7 +1398,7 @@
       el('codeArea').querySelectorAll('.fence').forEach(node => { node.style.color = generic });
     }
     const formatKey = k => state.syntax[k];
-    const fallbackScopes = { Comments: ['comment', 'punctuation.definition.comment'], Strings: ['string', 'string.quoted.single', 'string.quoted.double', 'string.quoted.docstring'], Docstrings: ['string.quoted.docstring'], Keywords: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control', 'keyword.other'], Numbers: 'constant.numeric', Builtins: ['support.type.python'], 'Decorators': ['punctuation.definition.decorator.python', 'meta.function.decorator.python', 'meta.function.decorator.python support.type.python', 'entity.name.function.decorator.python'], 'Function calls': ['support.function.builtin', 'meta.function-call.python', 'entity.name.function.python'], Namespace: ['entity.name.type.namespace'], Class: ['entity.name.type.class', 'entity.other.inherited-class.python'], 'Class Attribute': ['variable.language.special.self.python'] };
+    const fallbackScopes = { Comments: ['comment', 'punctuation.definition.comment'], Strings: ['string', 'string.quoted.single', 'string.quoted.double', 'string.quoted.docstring'], Docstrings: ['string.quoted.docstring'], Keywords: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control', 'keyword.other'], Numbers: 'constant.numeric', Builtins: ['support.type.python'], 'Decorators': ['punctuation.definition.decorator.python', 'meta.function.decorator.python', 'meta.function.decorator.python support.type.python', 'entity.name.function.decorator.python'], 'Function calls': ['support.function.builtin', 'meta.function-call.python', 'entity.name.function.python'], Namespace: ['entity.name.type.namespace'], Class: ['entity.name.type.class', 'entity.other.inherited-class.python'], 'Class Attribute': ['variable.language.special.self.python'], 'Markdown Quotes': ['markup.quote.markdown'] };
     function generate() {
       const colorRules = {}; Object.keys(state.syntax).forEach(k => { colorRules[k] = formatKey(k) });
       const textMateRules = Object.keys(state.fallback).map(k => ({ name: k, scope: fallbackScopes[k], settings: { foreground: state.fallback[k] } }));
@@ -1410,7 +1413,7 @@
         if (element.tagName === 'BUTTON') element.setAttribute('aria-pressed', String(selected));
       });
       el('previewMode').textContent = editorFile === 'python' ? 'Python · VS Code' : editorFile === 'markdown' ? 'Markdown · Python fence' : 'JSON · Configuration';
-      el('editorStatus').innerHTML = editorFile === 'python' ? 'Ln 8, Col 12 &nbsp; UTF-8 &nbsp; Python' : editorFile === 'markdown' ? 'Ln 18, Col 8 &nbsp; UTF-8 &nbsp; Markdown' : 'UTF-8 &nbsp; JSON';
+      el('editorStatus').innerHTML = editorFile === 'python' ? 'Ln 8, Col 12 &nbsp; UTF-8 &nbsp; Python' : editorFile === 'markdown' ? 'Ln 20, Col 8 &nbsp; UTF-8 &nbsp; Markdown' : 'UTF-8 &nbsp; JSON';
       renderEditor();
     }
     function renderPresets() { el('presets').innerHTML = presets.map(p => { const cols = [p.data.syntax.keyword, p.data.syntax.function, p.data.syntax.class, p.data.fallback.Strings]; return `<button class="preset ${active === p.name ? 'active' : ''}" data-preset="${p.name}" aria-pressed="${active === p.name}">${p.name}<div class="dots">${cols.map(c => `<i style="background:${c}"></i>`).join('')}</div></button>` }).join(''); el('presets').querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => { const p = presets.find(p => p.name === b.dataset.preset); closePicker(); state = deepClone(p.data); active = p.name; renderPresets(); renderInputs(); renderOutput() })) }
