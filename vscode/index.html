@@ -71,9 +71,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      font-size: 16px;
       font-weight: 750;
-      letter-spacing: -.3px
+      letter-spacing: -.3px;
+    }
+
+    .brand small {
+      font-weight: 450;
+      color: #a7a8ba;
+      letter-spacing: 0;
     }
 
     .mark {
@@ -87,13 +92,6 @@
       background: linear-gradient(145deg, #e4c5f6, #ffaacb);
       font-size: 11px;
       font-weight: 900
-    }
-
-    .brand small {
-      font-weight: 450;
-      color: #a7a8ba;
-      letter-spacing: 0;
-      margin-left: 4px
     }
 
     .studios {
@@ -1257,7 +1255,8 @@
             <div class="setup-step"><span class="setup-index">3</span>
               <div><strong>Integrate your colour configuration</strong>
                 <p>Copy the generated JSON above and merge its colour customization properties into your existing
-                  <code>settings.json</code>. Keep your other settings intact.</p>
+                  <code>settings.json</code>. Keep your other settings intact.
+                </p>
               </div>
             </div>
           </div>
@@ -1293,7 +1292,8 @@
     <div class="picker-controls">
       <div id="svArea" class="sv-area" role="group" tabindex="0"
         aria-label="Saturation and brightness. Left and right arrows change saturation, up and down arrows change brightness.">
-        <span id="svHandle" class="sv-handle"></span></div>
+        <span id="svHandle" class="sv-handle"></span>
+      </div>
       <div id="hueArea" class="hue-area" role="slider" tabindex="0" aria-label="Hue" aria-orientation="vertical"
         aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><span id="hueHandle" class="hue-handle"></span></div>
     </div>
