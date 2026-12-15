@@ -1,0 +1,204 @@
+/* MI77-Theme Markdown Preview */
+
+body.vscode-light {
+  color-scheme: light;
+  --bg: #fcfaff;
+  --panel: #f5f0f7;
+  --text: #302832;
+  --muted: #706575;
+  --accent: #69439b;
+  --accent-pink: #a13c74;
+  --line: #e1d8e5;
+  --code: #f1edf3;
+  --code-border: #e0d8e4;
+}
+
+body.vscode-dark {
+  color-scheme: dark;
+  --bg: #1a1a1a;
+  --panel: #201e22;
+  --text: #edeaf0;
+  --muted: #c7c2cb;
+  --accent: #c3a5ff;
+  --accent-pink: #ffb2da;
+  --line: #38333c;
+  --code: #232127;
+  --code-border: #37313b;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  padding-top: 24px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h1,
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h2,
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h3,
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h4 {
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h1 {
+  font-size: 2rem;
+  margin: 0 0 24px;
+  padding-bottom: 0;
+  border: 0;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h2 {
+  font-size: 1.45rem;
+  margin: 36px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h3 {
+  font-size: 1.15rem;
+  margin-top: 28px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) h4 {
+  margin-top: 22px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) p {
+  margin: 12px 0;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) a:hover {
+  color: var(--accent-pink);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .88em;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) code:not(pre code, .katex code) {
+  background: var(--code);
+  color: var(--accent-pink);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) pre,
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) pre:not(.hljs) {
+  overflow: auto;
+  padding: 16px;
+  background: var(--code);
+  border: 1px solid var(--code-border);
+  border-radius: 12px;
+  line-height: 1.55;
+  box-shadow: none;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) pre.hljs code > div {
+  padding: 0;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) pre > code {
+  background: transparent;
+  padding: 0;
+  line-height: inherit;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) table {
+  border-collapse: collapse;
+  margin: 20px 0;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) :is(th, td) {
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) th {
+  background: var(--panel);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) blockquote {
+  background: transparent;
+  margin-left: 0;
+  padding: 0 16px;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) .code-block-copy-button {
+  background: var(--code);
+  border-color: var(--code-border);
+  color: var(--muted);
+}
+
+body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) .code-block-copy-button:hover {
+  color: var(--accent);
+}
+
+/* MI77 Python syntax highlighting */
+
+.vscode-dark pre code:is(.language-python, .language-py, .language-py3) {
+  color: #e6e6e6;
+}
+
+.vscode-dark pre .hljs-keyword,
+.vscode-dark pre .hljs-number,
+.vscode-dark pre .hljs-literal {
+  color: #f0a6ca;
+}
+
+.vscode-dark pre .hljs-string {
+  color: #c0d8ed;
+}
+
+.vscode-dark pre .hljs-comment {
+  color: #777777;
+}
+
+.vscode-dark pre .hljs-title.class_,
+.vscode-dark pre .hljs-class .hljs-title {
+  color: #fca875;
+}
+
+.vscode-dark pre .hljs-title.function_,
+.vscode-dark pre .hljs-function .hljs-title {
+  color: #c3a5ff;
+}
+
+.vscode-dark pre .hljs-params {
+  color: #fbdef3;
+}
+
+.vscode-dark pre .hljs-variable,
+.vscode-dark pre .hljs-property,
+.vscode-dark pre .hljs-attr {
+  color: #ffe5f8;
+}
+
+.vscode-dark pre .hljs-built_in {
+  color: #7fdbca;
+}
+
+.vscode-dark pre .hljs-type {
+  color: #98eae2;
+}
+
+.vscode-dark pre .hljs-meta {
+  color: #94bfff;
+}
