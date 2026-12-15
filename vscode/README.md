@@ -28,7 +28,7 @@ For additional customization options, see the configuration references for
 
 VS Code supports custom Markdown preview styling through the `markdown.styles` setting.
 
-[mi77.css](./markdown/mi77.css) defines a custom visual theme for rendered Markdown documents.
+[mi77.css](./markdown/mi77.css) defines a custom visual theme for rendered Markdown documents *(See [preview](./markdown/preview.png))*.
 
 Include the following configuration in `settings.json`:
 
@@ -37,9 +37,14 @@ Include the following configuration in `settings.json`:
     "https://mirabelleding.github.io/MI77-ThemesStudio/vscode/markdown/mi77.css"
 ]
 ```
-
 The `markdown.styles` setting accepts HTTPS URLs and workspace-relative
 paths to local stylesheets.
+
+After updating `settings.json`, reload the VS Code window to apply the stylesheet:
+
+1. Open the Command Palette (`Cmd+Shift+P` or `Ctrl+Shift+P`).
+2. Execute `Developer: Reload Window`.
+3. Open the Markdown preview using `Cmd+Shift+V` (macOS) or `Ctrl+Shift+V` (Windows/Linux).
 
 For additional typography, rendering, navigation, mathematical notation,
 and diagram configuration options, see the

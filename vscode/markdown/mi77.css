@@ -16,14 +16,14 @@ body.vscode-light {
 body.vscode-dark {
   color-scheme: dark;
   --bg: #1a1a1a;
-  --panel: #201e22;
-  --text: #edeaf0;
-  --muted: #c7c2cb;
+  --panel: #202020;
+  --text: #ededed;
+  --muted: #c7c7c7;
   --accent: #c3a5ff;
   --accent-pink: #ffb2da;
-  --line: #38333c;
-  --code: #232127;
-  --code-border: #37313b;
+  --line: #383838;
+  --code: #232323;
+  --code-border: #373737;
 }
 
 body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) {
@@ -149,6 +149,42 @@ body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-con
 
 body:is(.vscode-light, .vscode-dark):not(.vscode-high-contrast, .vscode-high-contrast-light) .code-block-copy-button:hover {
   color: var(--accent);
+}
+
+.vscode-dark h1 {
+  color: #edeaf0;
+}
+
+.vscode-dark h2 {
+  color: #f0a6ca;
+}
+
+.vscode-dark h3 {
+  color: #c3a5ff;
+}
+
+.vscode-dark h4,
+.vscode-dark h5,
+.vscode-dark h6 {
+  color: #e8b4b8;
+}
+
+.vscode-light h1 {
+  color: #302832;
+}
+
+.vscode-light h2 {
+  color: #a13c74;
+}
+
+.vscode-light h3 {
+  color: #69439b;
+}
+
+.vscode-light h4,
+.vscode-light h5,
+.vscode-light h6 {
+  color: #9c5864;
 }
 
 /* MI77 Python syntax highlighting */
