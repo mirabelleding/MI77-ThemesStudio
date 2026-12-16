@@ -1,0 +1,148 @@
+{% extends "base.html.j2" %}
+{% from "components.html.j2" import studio_tabs %}
+{% block styles %}
+<link rel="stylesheet" href="{{ base }}assets/css/vscode.css">
+{% endblock %}
+{% block content %}
+{% raw %}
+<section class="hero">
+      <p class="eyebrow">EDITOR / COLOUR STUDIO</p>
+      <h1>Your editor.<br><em>Your colours.</em></h1>
+      <p class="subtitle">Customize VS Code workbench and Python syntax colours, preview them in a simulated editor, and
+        export ready-to-use settings JSON.</p>
+    </section>
+<main class="layout">
+      <div class="stack">
+        <section class="panel pad">
+          <div class="panel-heading preview-heading">
+            <h2>Live preview</h2>
+        {% endraw %}{{ studio_tabs(base, page) }}{% raw %}<span class="pill" id="previewMode">Python · VS Code</span>
+          </div>
+          <div class="vscode" id="vscode">
+            <div class="vs-titlebar">
+              <div class="traffic"><i></i><i></i><i></i></div>
+              <div class="titlecenter">MI77-LAB <span>— Visual Studio Code</span></div><span>⌕</span>
+            </div>
+            <div class="vs-main">
+              <div class="activity"><span class="selected">▤</span><span>⌕</span><span>⑂</span><span>▧</span><span
+                  class="bottom">⚙</span></div>
+              <div class="sidebar">
+                <div class="side-title">EXPLORER</div>
+                <div class="side-group">⌄ MI77-LAB</div>
+                <div class="file active" role="button" tabindex="0" data-editor-file="python"><span class="py">◆</span>
+                  main.py</div>
+                <div class="file"><span class="py">◆</span> utils.py</div>
+                <div class="file" role="button" tabindex="0" data-editor-file="markdown">▤ doc.md</div>
+                <div class="file" role="button" tabindex="0" data-editor-file="settings"><span class="json">{ }</span>
+                  settings.json</div>
+              </div>
+              <div class="vscode-editor">
+                <div class="tabbar"><button type="button" class="tab active" data-editor-file="python"
+                    aria-pressed="true"><span style="color:#b1647e">◆</span> main.py</button><button type="button"
+                    class="tab" data-editor-file="markdown" aria-pressed="false"><span style="color:#aac7ef">▤</span>
+                    doc.md</button><button type="button" class="tab" data-editor-file="settings"
+                    aria-pressed="false"><span style="color:#b6b3a3">{ }</span> settings.json</button></div>
+                <div class="codearea" id="codeArea"></div>
+                <div class="vs-panel">
+                  <div class="panel-tabs"><span>PROBLEMS</span><span>OUTPUT</span><span class="active">TERMINAL</span>
+                  </div>
+                  <div class="terminal-lines">
+                    <div class="terminal-line"><strong>~/MI77-LAB</strong> $ python main.py</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="vs-status"><span>⑂ main &nbsp; ✓ 0 &nbsp; ⚠ 0</span><span id="editorStatus">Ln 8, Col 12 &nbsp;
+                UTF-8 &nbsp; Python</span></div>
+          </div>
+        </section>
+        <section class="panel pad">
+          <div class="panel-heading">
+            <h2>VS Code Configuration</h2><span class="pill">settings.json</span>
+          </div>
+          <div class="outputbox">
+            <pre id="jsonOutput"></pre>
+          </div>
+          <div class="buttons"><button class="button primary" id="copy">Copy configuration</button><button
+              class="button" id="download">Download JSON</button></div>
+          <div class="message" id="message" role="status"></div>
+        </section>
+        <section class="panel pad">
+          <div class="panel-heading">
+            <h2>Apply Configuration</h2>
+          </div>
+          <div class="setup-instructions">
+            <div class="setup-step"><span class="setup-index">1</span>
+              <div><strong>Open the Command Palette</strong>
+                <p>Press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> on macOS, or <kbd>Ctrl</kbd> + <kbd>Shift</kbd>
+                  + <kbd>P</kbd> on Windows / Linux.</p>
+              </div>
+            </div>
+            <div class="setup-step"><span class="setup-index">2</span>
+              <div><strong>Open User Settings (JSON)</strong>
+                <p>Search for and select:</p>
+                <div class="settings-command">Preferences: Open User Settings (JSON) <button type="button"
+                    id="copySettingsCommand" aria-label="Copy Command Palette command" title="Copy command">▢</button>
+                </div>
+              </div>
+            </div>
+            <div class="setup-step"><span class="setup-index">3</span>
+              <div><strong>Integrate your colour configuration</strong>
+                <p>Copy the generated JSON above and merge its colour customization properties into your existing
+                  <code>settings.json</code>. Keep your other settings intact.
+                </p>
+              </div>
+            </div>
+          </div>
+          <p class="note" style="margin-top:15px">If a token does not update, use <strong>Developer: Inspect Editor
+              Tokens and Scopes</strong> to check its token type and scope.</p>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="panel pad">
+          <div class="panel-heading">
+            <h2>Themes</h2><span class="muted">Presets</span>
+          </div>
+          <div class="presets" id="presets"></div>
+        </section>
+        <section class="panel pad">
+          <div class="panel-heading">
+            <h2>Customize Individual Colours</h2><span class="pill" id="count">13 colours</span>
+          </div>
+          <p class="panel-desc">Choose a category and select a colour using the gradient picker or a HEX value.</p>
+          <div class="groups" id="groups"><button class="active" data-group="syntax">Python syntax</button><button
+              data-group="fallback">TextMate</button><button data-group="workbench">Workbench</button></div>
+          <p class="note" id="semanticNote">Python semantic rules take precedence when applicable. TextMate colours
+            handle grammar-based highlighting, including Python code fences in Markdown.</p>
+          <div class="color-list" id="colorList"></div>
+        </section>
+      </div>
+    </main>
+{% endraw %}
+{% endblock %}
+{% block dialogs %}
+{% raw %}
+<div id="pickerPanel" class="picker-popover" role="dialog" aria-label="Colour picker" hidden>
+    <div class="picker-top"><span id="pickerName" class="picker-name">Colour picker</span><button id="pickerClose"
+        class="picker-close" type="button" aria-label="Close colour picker">×</button></div>
+    <div class="picker-controls">
+      <div id="svArea" class="sv-area" role="group" tabindex="0"
+        aria-label="Saturation and brightness. Left and right arrows change saturation, up and down arrows change brightness.">
+        <span id="svHandle" class="sv-handle"></span>
+      </div>
+      <div id="hueArea" class="hue-area" role="slider" tabindex="0" aria-label="Hue" aria-orientation="vertical"
+        aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><span id="hueHandle" class="hue-handle"></span></div>
+    </div>
+    <div class="picker-bottom"><span id="pickerCurrent" class="picker-current"></span><input id="pickerHex"
+        class="picker-hex" aria-label="HEX colour" maxlength="9" spellcheck="false"></div>
+    <div class="picker-rgb"><label>Red<input id="pickerR" type="number" min="0" max="255"
+          aria-label="Red channel"></label><label>Green<input id="pickerG" type="number" min="0" max="255"
+          aria-label="Green channel"></label><label>Blue<input id="pickerB" type="number" min="0" max="255"
+          aria-label="Blue channel"></label></div>
+  </div>
+{% endraw %}
+{% endblock %}
+{% block scripts %}
+<script id="editor-sample" type="application/json">{{ editor_lines | tojson }}</script>
+<script src="{{ base }}assets/js/vscode.js"></script>
+{% endblock %}

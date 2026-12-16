@@ -1,0 +1,61 @@
+dark:
+  background: '#1a1a1a'
+  panel: '#202020'
+  text: '#ededed'
+  muted: '#c7c7c7'
+  link: '#c3a5ff'
+  accent: '#ffb2da'
+  line: '#383838'
+  code: '#232323'
+  codeBorder: '#373737'
+  h1: '#edeaf0'
+  h2: '#f0a6ca'
+  h3: '#c3a5ff'
+  h4: '#e8b4b8'
+  h5: '#e8b4b8'
+  h6: '#e8b4b8'
+  keyword: '#f0a6ca'
+  string: '#c0d8ed'
+  number: '#f0a6ca'
+  comment: '#777777'
+  function: '#c3a5ff'
+  class: '#fca875'
+  builtin: '#7fdbca'
+
+light:
+  background: '#fcfaff'
+  panel: '#f5f0f7'
+  text: '#302832'
+  muted: '#706575'
+  link: '#69439b'
+  accent: '#a13c74'
+  line: '#e1d8e5'
+  code: '#f1edf3'
+  codeBorder: '#e0d8e4'
+  h1: '#302832'
+  h2: '#a13c74'
+  h3: '#69439b'
+  h4: '#9c5864'
+  h5: '#9c5864'
+  h6: '#9c5864'
+  keyword: '#a13c74'
+  string: '#456b8c'
+  number: '#a13c74'
+  comment: '#706575'
+  function: '#69439b'
+  class: '#a65d36'
+  builtin: '#26756b'
+
+typography:
+  font: system-ui
+  fontSize: 15
+  lineHeight: 1.75
+  h1Size: 2
+  h2Size: 1.45
+  h3Size: 1.15
+  codeSize: 0.88
+  padding: 24
+  codePadding: 16
+  codeRadius: 12
+  tablePadding: 8
+  quoteBorder: 3

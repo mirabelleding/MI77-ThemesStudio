@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1016">
+  <title>MI77-ThemesStudio</title>
+  <link rel="canonical" href="https://mirabelleding.github.io/MI77-ThemesStudio/{{ canonical }}">
+  <link rel="stylesheet" href="{{ base }}assets/css/tokens.css">
+  <link rel="stylesheet" href="{{ base }}assets/css/common.css">
+  {% block styles %}{% endblock %}
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark mark">MI77-LAB</span>
+        <span>{{ 'Terminal Studio' if page == 'terminal' else 'VS Code Studio' }} <small>/ MI77-Themes</small></span>
+      </div>
+      <div class="studios">
+        <button id="studiosButton" class="studio-menu" type="button" aria-expanded="false" aria-controls="studioDropdown">Studios <span aria-hidden="true">⌄</span></button>
+        <div id="studioDropdown" class="dropdown" hidden>
+          {% for label, target, active in [('VS Code', 'vscode/editor/', page != 'terminal'), ('Terminal', 'terminal/', page == 'terminal')] %}
+            {% if active %}<span class="current" aria-current="page">{{ label }} ✓</span>
+            {% else %}<a href="{{ base }}{{ target }}">{{ label }}</a>{% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </header>
+    {% block content %}{% endblock %}
+    <footer class="foot footer">mirabelleding@MI77-LAB</footer>
+  </div>
+  {% block dialogs %}{% endblock %}
+  <script id="studio-data" type="application/json">{{ data | tojson }}</script>
+  <script src="{{ base }}assets/js/common.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
