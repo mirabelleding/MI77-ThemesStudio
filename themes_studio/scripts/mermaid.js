@@ -150,18 +150,19 @@ function row(parent, label, ...inputs) {
     parent.append(item);
 }
 
-function colour(parent, label, value, change) {
+function colour(parent, name, label, value, change) {
+    const description = `${name} ${label}`;
     const picker = document.createElement('input');
     picker.type = 'color';
     picker.value = value;
-    picker.setAttribute('aria-label', label);
+    picker.setAttribute('aria-label', description);
     const hex = document.createElement('input');
     hex.type = 'text';
     hex.className = 'hex-value';
     hex.maxLength = 7;
     hex.value = value.toUpperCase();
     hex.spellcheck = false;
-    hex.setAttribute('aria-label', `${label} HEX`);
+    hex.setAttribute('aria-label', `${description} HEX`);
 
     picker.addEventListener('input', () => {
         hex.value = picker.value.toUpperCase();
@@ -181,13 +182,13 @@ function colour(parent, label, value, change) {
     row(parent, label, picker, hex);
 }
 
-function number(parent, label, value, bounds, change) {
+function number(parent, name, label, value, bounds, change) {
     const [min, max, step] = bounds;
     const input = document.createElement('input');
     Object.assign(input, {
         type: 'number', min, max, step, value,
     });
-    input.setAttribute('aria-label', label);
+    input.setAttribute('aria-label', `${name} ${label}`);
     let current = value;
 
     input.addEventListener('input', () => {
@@ -204,9 +205,8 @@ function number(parent, label, value, bounds, change) {
 }
 
 function classControls(parent, name, style) {
-    const card = document.createElement('details');
+    const card = document.createElement('div');
     card.className = 'class-card';
-    const summary = document.createElement('summary');
     const swatch = document.createElement('span');
     swatch.className = 'class-swatch';
     swatch.textContent = name;
@@ -217,21 +217,20 @@ function classControls(parent, name, style) {
         swatch.style.borderWidth = `${style.strokeWidth}px`;
     };
     update();
-    summary.append(swatch);
-    card.append(summary);
+    card.append(swatch);
     parent.append(card);
 
     for (const [key, label] of [
         ['fill', 'Fill'], ['stroke', 'Stroke'], ['text', 'Text'],
     ]) {
-        colour(card, `${name} ${label}`, style[key], value => {
+        colour(card, name, label, style[key], value => {
             style[key] = value;
             update();
         });
     }
 
     number(
-        card, `${name} stroke width`, style.strokeWidth,
+        card, name, 'Width', style.strokeWidth,
         [0.5, 5, 0.5], value => {
             style.strokeWidth = value;
             update();

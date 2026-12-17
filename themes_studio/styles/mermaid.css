@@ -40,35 +40,149 @@
     max-width: 100%;
 }
 
-#controls .hex-value {
-    width: 90px;
-    font: 12px ui-monospace, Consolas, monospace;
+#controls {
+    container-type: inline-size;
 }
 
 .class-card {
+    display: grid;
+    grid-template-columns: minmax(80px, .9fr)
+        repeat(3, minmax(84px, 1fr)) 30px;
+    align-items: end;
+    gap: 8px 6px;
     border: 1px solid var(--studio-line);
     border-radius: 8px;
     margin: 7px 0;
     padding: 8px 10px;
 }
 
-.class-card summary {
-    cursor: pointer;
-    font-size: 12px;
-}
-
 .class-swatch {
-    display: inline-block;
-    min-width: 110px;
-    margin-left: 5px;
-    padding: 7px 10px;
+    display: grid;
+    place-items: center;
+    min-height: 30px;
+    padding: 5px 4px;
     border: 1px solid;
+    box-sizing: border-box;
     text-align: center;
+    font-size: 12px;
     font-weight: 600;
 }
 
-.class-card .control-row:last-child {
-    border-bottom: 0;
+.class-card .control-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    gap: 4px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 11px;
+}
+
+.class-card .control-row > span:first-child {
+    color: #92939f;
+    font-size: 10px;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: lowercase;
+}
+
+.class-card .control-value {
+    gap: 4px;
+    min-width: 0;
+}
+
+.class-card .control-value:has(.hex-value) {
+    box-sizing: border-box;
+    height: 30px;
+    padding: 0 4px;
+    background: #10131a;
+    border: 1px solid #ffffff25;
+    border-radius: 6px;
+}
+
+.class-card .control-value:has(.hex-value):focus-within {
+    border-color: var(--studio-purple);
+}
+
+.class-card .control-row input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 3px;
+    font-size: 11px;
+}
+
+.class-card .control-row input[type="color"] {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+
+.class-card .control-row input.hex-value {
+    flex: 1;
+    height: 26px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-family: ui-monospace, Consolas, monospace;
+}
+
+.class-card .control-value:has(.hex-value) input:focus {
+    outline: none;
+}
+
+.class-card input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.class-card input[type="color"]::-webkit-color-swatch {
+    border: 1px solid #ffffff25;
+    border-radius: 2px;
+}
+
+.class-card input[type="color"]::-moz-color-swatch {
+    border: 1px solid #ffffff25;
+    border-radius: 2px;
+}
+
+.class-card .control-row input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    box-sizing: border-box;
+    text-align: center;
+    appearance: textfield;
+}
+
+.class-card input[type="number"]::-webkit-inner-spin-button,
+.class-card input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+@container (max-width: 420px) {
+    .class-card {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 30px;
+    }
+
+    .class-swatch {
+        grid-column: 1 / -1;
+        justify-self: start;
+        min-width: 100px;
+    }
+}
+
+@container (max-width: 340px) {
+    .class-card {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 980px) {
@@ -80,9 +194,5 @@
 @media (max-width: 420px) {
     #diagramPreview {
         padding: 10px 5px;
-    }
-
-    #controls .control-row {
-        flex-wrap: wrap;
     }
 }
