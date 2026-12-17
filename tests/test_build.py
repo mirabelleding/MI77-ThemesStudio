@@ -11,6 +11,8 @@ class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.studio_links = []
+        self.in_studio_nav = False
         self.ids = []
         self.data = []
         self.read_data = False
@@ -24,6 +26,12 @@ class PageParser(HTMLParser):
             if url:
                 self.urls.append(url)
 
+        if tag == "nav" and attrs.get("id") == "studioNav":
+            self.in_studio_nav = True
+
+        if tag == "a" and self.in_studio_nav:
+            self.studio_links.append(attrs)
+
         if "id" in attrs:
             self.ids.append(attrs["id"])
 
@@ -35,6 +43,9 @@ class PageParser(HTMLParser):
             self.data.append(data)
 
     def handle_endtag(self, tag):
+        if tag == "nav":
+            self.in_studio_nav = False
+
         if tag == "script":
             self.read_data = False
 
@@ -55,8 +66,25 @@ def test_pages(site: Path, route: str, page: str, _: str):
 
     assert data
     assert len(parser.ids) == len(set(parser.ids))
-    assert "studiosButton" in parser.ids
-    assert "studioDropdown" in parser.ids
+    assert "studioNav" in parser.ids
+    assert len(parser.studio_links) == 2
+
+    destinations = {
+        (path.parent / link["href"]).resolve()
+        for link in parser.studio_links
+    }
+    assert destinations == {site / "terminal", site / "vscode/editor"}
+
+    active = [
+        (path.parent / link["href"]).resolve()
+        for link in parser.studio_links
+        if link.get("aria-current") == "true"
+    ]
+    expected = (
+        site / "terminal" if page == "terminal"
+        else site / "vscode/editor"
+    )
+    assert active == [expected]
 
     for url in parser.urls:
         parsed = urlsplit(url)
@@ -75,6 +103,7 @@ def test_pages(site: Path, route: str, page: str, _: str):
 
     if page == "editor":
         assert set(data) == {"workbench", "syntax", "fallback"}
+        assert "JSON Property Name" in data["fallback"]
 
     elif page == "terminal":
         assert data["presets"]

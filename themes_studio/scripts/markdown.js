@@ -243,15 +243,17 @@
         }
     }
 
-    const modeButtons = document.querySelectorAll('[data-mode]');
-    modeButtons.forEach(button => button.addEventListener('click', () => {
-        mode = button.dataset.mode;
-        modeButtons.forEach(b => {
-            b.setAttribute('aria-pressed', String(b === button));
-        });
+    const themeButton = el('previewTheme');
+    themeButton.addEventListener('click', () => {
+        mode = mode === 'dark' ? 'light' : 'dark';
+        themeButton.dataset.mode = mode;
+        const next = mode === 'dark' ? 'light' : 'dark';
+        const label = `Switch to ${next} preview`;
+        themeButton.setAttribute('aria-label', label);
+        themeButton.title = label;
         controls();
         render();
-    }));
+    });
     el('reset').addEventListener('click', () => {
         state = structuredClone(defaults);
         controls();

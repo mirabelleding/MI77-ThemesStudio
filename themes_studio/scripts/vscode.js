@@ -8,6 +8,24 @@ const fieldLabel = k => ({ 'editor.background': 'Editor background', 'sideBar.ba
 function isHex(value) { return /^#[a-f0-9]{6}(?:[a-f0-9]{2})?$/i.test(value) }
 function setVar(name, value) { el('vscode').style.setProperty(name, value) }
 function liveColour(key, fallback = '#e6e6e6') { return state.syntax[key] || state.fallback[key] || fallback }
+function highlightJsonLine(line, escapeHtml) {
+    return line
+        .split(/("(?:\\.|[^"\\])*")/g)
+        .map((part, index, parts) => {
+            const text = escapeHtml(part);
+
+            if (index % 2 === 0) {
+                return text;
+            }
+
+            const property = /^\s*:/.test(parts[index + 1]);
+            const role = property ? 'JSON Property Name' : 'Strings';
+
+            return `<span data-json-token="${role}">${text}</span>`;
+        })
+        .join('');
+}
+
 function renderEditor() {
   const wb = state.workbench;
   [['--bg', wb['editor.background']], ['--side', wb['sideBar.background']], ['--activity', wb['activityBar.background']], ['--panel', wb['panel.background']], ['--terminal', wb['terminal.background']], ['--title', wb['titleBar.activeBackground']], ['--status', wb['statusBar.background']], ['--fg', wb['editor.foreground']], ['--line', wb['editorLineNumber.foreground']], ['--active-line', wb['editorLineNumber.activeForeground']], ['--selection', wb['editor.selectionBackground']], ['--highlight', wb['editor.lineHighlightBackground']], ['--cursor', wb['editorCursor.foreground']]].forEach(([k, v]) => setVar(k, v));
@@ -46,7 +64,9 @@ function renderEditor() {
   ];
   const inMarkdown = editorFile === 'markdown';
   const inSettings = editorFile === 'settings';
-  const displayLines = inSettings ? generate().split('\n').map(esc) : (inMarkdown ? markdownLines : lines);
+  const displayLines = inSettings
+    ? generate().split('\n').map(line => highlightJsonLine(line, esc))
+    : (inMarkdown ? markdownLines : lines);
   if (el('codeArea').dataset.initialized !== editorFile || inSettings) {
     el('codeArea').innerHTML = displayLines.map((line, i) => `<div class="code-line ${i === (inMarkdown ? 19 : 16) ? 'current' : ''}"><span class="line-num">${i + 1}</span><span class="line-code" contenteditable="true" spellcheck="false" aria-label="Editable ${inSettings ? 'JSON' : (inMarkdown ? 'Markdown' : 'Python')} sample line ${i + 1}">${line || ' '}</span></div>`).join('');
     el('codeArea').dataset.initialized = editorFile;
@@ -62,10 +82,43 @@ function renderEditor() {
   el('codeArea').querySelectorAll('[data-md-token]').forEach(node => {
     node.style.color = resolveMarkdown(node.dataset.mdToken);
   });
+  el('codeArea').querySelectorAll('[data-json-token]').forEach(node => {
+    node.style.color = state.fallback[node.dataset.jsonToken] || generic;
+  });
   el('codeArea').querySelectorAll('.fence').forEach(node => { node.style.color = generic });
 }
 const formatKey = k => state.syntax[k];
-const fallbackScopes = { Comments: ['comment', 'punctuation.definition.comment'], Strings: ['string', 'string.quoted.single', 'string.quoted.double', 'string.quoted.docstring'], Docstrings: ['string.quoted.docstring'], Keywords: ['keyword', 'storage.type', 'storage.modifier', 'keyword.control', 'keyword.other'], Numbers: 'constant.numeric', Builtins: ['support.type.python'], 'Decorators': ['punctuation.definition.decorator.python', 'meta.function.decorator.python', 'meta.function.decorator.python support.type.python', 'entity.name.function.decorator.python'], 'Function calls': ['support.function.builtin', 'meta.function-call.python', 'entity.name.function.python'], Namespace: ['entity.name.type.namespace'], Class: ['entity.name.type.class', 'entity.other.inherited-class.python'], 'Class Attribute': ['variable.language.special.self.python'], 'Markdown Quotes': ['markup.quote.markdown'] };
+const fallbackScopes = {
+    Comments: ['comment', 'punctuation.definition.comment'],
+    Strings: [
+        'string', 'string.quoted.single', 'string.quoted.double',
+        'string.quoted.docstring',
+    ],
+    Docstrings: ['string.quoted.docstring'],
+    Keywords: [
+        'keyword', 'storage.type', 'storage.modifier',
+        'keyword.control', 'keyword.other',
+    ],
+    Numbers: 'constant.numeric',
+    Builtins: ['support.type.python'],
+    Decorators: [
+        'punctuation.definition.decorator.python',
+        'meta.function.decorator.python',
+        'meta.function.decorator.python support.type.python',
+        'entity.name.function.decorator.python',
+    ],
+    'Function calls': [
+        'support.function.builtin', 'meta.function-call.python',
+        'entity.name.function.python',
+    ],
+    Namespace: ['entity.name.type.namespace'],
+    Class: [
+        'entity.name.type.class', 'entity.other.inherited-class.python',
+    ],
+    'Class Attribute': ['variable.language.special.self.python'],
+    'Markdown Quotes': ['markup.quote.markdown'],
+    'JSON Property Name': 'support.type.property-name.json',
+};
 function generate() {
   const colorRules = {}; Object.keys(state.syntax).forEach(k => { colorRules[k] = formatKey(k) });
   const textMateRules = Object.keys(state.fallback).map(k => ({ name: k, scope: fallbackScopes[k], settings: { foreground: state.fallback[k] } }));
@@ -112,6 +165,12 @@ function updateColour(key, hex, updateHsv = true) {
   const swatch = el('colorList').querySelector(`[data-colour="${name}"]`);
   if (input && input !== document.activeElement) input.value = hex;
   if (swatch) swatch.style.backgroundColor = hex;
+
+  if (group === 'fallback' && key === 'JSON Property Name'
+      && editorFile !== 'settings') {
+    setEditorFile('settings');
+  }
+
   renderOutput();
   if (picker.key === key && picker.group === group) {
     if (updateHsv) {

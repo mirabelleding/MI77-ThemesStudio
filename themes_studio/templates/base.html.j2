@@ -7,7 +7,7 @@
   <title>MI77-ThemesStudio</title>
   <link rel="canonical" href="https://mirabelleding.github.io/MI77-ThemesStudio/{{ canonical }}">
   <link rel="stylesheet" href="{{ base }}assets/css/tokens.css">
-  <link rel="stylesheet" href="{{ base }}assets/css/common.css">
+  <link rel="stylesheet" href="{{ base }}assets/css/common.css?v={{ common_css_version }}">
   {% block styles %}{% endblock %}
 </head>
 <body>
@@ -15,24 +15,18 @@
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark mark">MI77-LAB</span>
-        <span>{{ 'Terminal Studio' if page == 'terminal' else 'VS Code Studio' }} <small>/ MI77-Themes</small></span>
+        <span>ThemesStudio</span>
       </div>
-      <div class="studios">
-        <button id="studiosButton" class="studio-menu" type="button" aria-expanded="false" aria-controls="studioDropdown">Studios <span aria-hidden="true">⌄</span></button>
-        <div id="studioDropdown" class="dropdown" hidden>
-          {% for label, target, active in [('VS Code', 'vscode/editor/', page != 'terminal'), ('Terminal', 'terminal/', page == 'terminal')] %}
-            {% if active %}<span class="current" aria-current="page">{{ label }} ✓</span>
-            {% else %}<a href="{{ base }}{{ target }}">{{ label }}</a>{% endif %}
-          {% endfor %}
-        </div>
-      </div>
+      <nav class="studio-nav" id="studioNav" aria-label="Studios">
+        <a href="{{ base }}terminal/"{% if page == 'terminal' %} aria-current="true"{% endif %}>Terminal</a>
+        <a href="{{ base }}vscode/editor/"{% if page != 'terminal' %} aria-current="true"{% endif %}>VS Code</a>
+      </nav>
     </header>
     {% block content %}{% endblock %}
     <footer class="foot footer">mirabelleding@MI77-LAB</footer>
   </div>
   {% block dialogs %}{% endblock %}
   <script id="studio-data" type="application/json">{{ data | tojson }}</script>
-  <script src="{{ base }}assets/js/common.js"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

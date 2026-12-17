@@ -18,8 +18,11 @@ def test_preview_navigation(tmp_path, monkeypatch):
 
         assert page.count('class="studio-tabs"') == 1
         assert re.search(
-            r'class="panel-heading preview-heading">\s*'
-            r'<h2>Live preview</h2>\s*<nav class="studio-tabs"',
+            (
+                r'class="panel-heading preview-heading">\s*'
+                r'<h2>[^<]+</h2>\s*'
+                r'<nav class="studio-tabs"'
+            ),
             page,
         )
         name = (

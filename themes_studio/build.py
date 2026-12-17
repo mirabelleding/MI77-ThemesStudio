@@ -1,6 +1,7 @@
 import os
 import shutil
 import tempfile
+from hashlib import sha256
 from pathlib import Path
 
 import yaml
@@ -44,6 +45,10 @@ def build() -> Path:
         ROOT / "vscode" / "markdown" / "mi77.css"
     ).read_text(encoding="utf-8")
 
+    common_css_version = sha256(
+        (STUDIO / "styles/common.css").read_bytes()
+    ).hexdigest()[:12]
+
     if OUTPUT.exists() and (
         not OUTPUT.is_dir()
         or (
@@ -84,6 +89,7 @@ def build() -> Path:
                 route=route,
                 data=presets[name],
                 stylesheet=stylesheet,
+                common_css_version=common_css_version,
                 editor_lines=editor_lines,
                 markdown_html=markdown_html,
                 canonical=(

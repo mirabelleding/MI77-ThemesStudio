@@ -13,12 +13,26 @@
   <div class="stack">
     <section class="panel panel-pad">
       <div class="panel-heading preview-heading">
-        <h2>Live preview</h2>
+        <h2>Preview</h2>
         {{ studio_tabs(base, page) }}
-        <div class="segmented" role="group" aria-label="Preview mode">
-          <button type="button" data-mode="dark" aria-pressed="true">Dark</button>
-          <button type="button" data-mode="light" aria-pressed="false">Light</button>
-        </div>
+        <button id="previewTheme" class="preview-theme" type="button"
+                data-mode="dark" aria-label="Switch to light preview"
+                title="Switch to light preview">
+          <svg class="theme-sun" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5"
+               stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2
+                     M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42
+                     M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
+          </svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.5"
+               stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2
+                     9 9 0 1 0 20.8 14.2Z"/>
+          </svg>
+        </button>
       </div>
       <iframe id="preview" title="Markdown document preview" sandbox=""></iframe>
     </section>

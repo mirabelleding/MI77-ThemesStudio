@@ -46,15 +46,6 @@ select:focus-visible {
 
 
 
-.dropdown a,
-.dropdown span {
-  display: block;
-  padding: 9px 10px;
-  border-radius: 7px;
-  font-size: 12px;
-  text-decoration: none;
-  color: #e9e1f1;
-}
 
 
 
@@ -737,13 +728,6 @@ pre {
     height: 68px;
   }
 
-  .studio-menu {
-    padding: 8px 11px;
-  }
-
-  .dropdown {
-    width: 190px;
-  }
 }
 
 @media (prefers-reduced-motion:reduce) {
