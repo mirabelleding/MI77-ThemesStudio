@@ -1,0 +1,88 @@
+.mermaid-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+}
+
+#diagramPreview {
+    display: grid;
+    place-items: center;
+    min-height: 500px;
+    padding: 20px 12px;
+    overflow: auto;
+    border: 1px solid var(--studio-line);
+    border-radius: 12px;
+    background: #1a1a1a;
+}
+
+#diagramPreview svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+}
+
+#diagramPreview p {
+    text-align: center;
+    font-size: 13px;
+}
+
+#renderStatus:empty,
+#status:empty {
+    display: none;
+}
+
+#exportFormat {
+    background: #10131a;
+    color: var(--studio-text);
+    border: 1px solid #ffffff25;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    max-width: 100%;
+}
+
+#controls .hex-value {
+    width: 90px;
+    font: 12px ui-monospace, Consolas, monospace;
+}
+
+.class-card {
+    border: 1px solid var(--studio-line);
+    border-radius: 8px;
+    margin: 7px 0;
+    padding: 8px 10px;
+}
+
+.class-card summary {
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.class-swatch {
+    display: inline-block;
+    min-width: 110px;
+    margin-left: 5px;
+    padding: 7px 10px;
+    border: 1px solid;
+    text-align: center;
+    font-weight: 600;
+}
+
+.class-card .control-row:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 980px) {
+    .mermaid-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 420px) {
+    #diagramPreview {
+        padding: 10px 5px;
+    }
+
+    #controls .control-row {
+        flex-wrap: wrap;
+    }
+}

@@ -108,8 +108,30 @@ def test_pages(site: Path, route: str, page: str, _: str):
     elif page == "terminal":
         assert data["presets"]
 
+    elif page == "markdown":
+        assert {"dark", "light", "typography"}.issubset(data)
+
     else:
-        assert {"dark", "light", "typography"}.issubset(data.keys())
+        assert data["name"]
+        assert data["classes"]
+
+        for style in data["classes"].values():
+            assert set(style) == {
+                "fill", "stroke", "text", "strokeWidth",
+            }
+
+        source = (
+            builder.STUDIO / "previews/diagram.mmd"
+        ).read_text(encoding="utf-8")
+
+        for name in data["classes"]:
+            assert f'["{name}"]:::{name}' in source
+
+        assert "palette" not in parser.ids
+        assert "activeTheme" not in parser.ids
+
+    if page in {"markdown", "mermaid"}:
+        assert "reset" not in parser.ids
 
 
 def test_static_stylesheet_preserved(site):

@@ -1,7 +1,8 @@
 {% extends "base.html.j2" %}
-{% from "components.html.j2" import studio_tabs %}
+{% from "components.html.j2" import studio_tabs, preview_theme %}
 {% block styles %}
-<link rel="stylesheet" href="{{ base }}assets/css/markdown.css">
+<link rel="stylesheet" href="{{ base }}assets/css/document.css?v={{ versions['document.css'] }}">
+<link rel="stylesheet" href="{{ base }}assets/css/markdown.css?v={{ versions["markdown.css"] }}">
 {% endblock %}
 {% block content %}
 <section class="hero">
@@ -15,24 +16,7 @@
       <div class="panel-heading preview-heading">
         <h2>Preview</h2>
         {{ studio_tabs(base, page) }}
-        <button id="previewTheme" class="preview-theme" type="button"
-                data-mode="dark" aria-label="Switch to light preview"
-                title="Switch to light preview">
-          <svg class="theme-sun" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.5"
-               stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2
-                     M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42
-                     M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>
-          </svg>
-          <svg class="theme-moon" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.5"
-               stroke-linejoin="round" aria-hidden="true">
-            <path d="M20.8 14.2A9 9 0 0 1 9.8 3.2
-                     9 9 0 1 0 20.8 14.2Z"/>
-          </svg>
-        </button>
+        {{ preview_theme() }}
       </div>
       <iframe id="preview" title="Markdown document preview" sandbox=""></iframe>
     </section>
@@ -59,7 +43,7 @@
     </section>
   </div>
   <section class="panel panel-pad">
-    <div class="panel-heading"><h2>Customize appearance</h2><button type="button" class="button" id="reset">Reset</button></div>
+    <div class="panel-heading"><h2>Customize appearance</h2></div>
     <div id="controls"></div>
   </section>
 </main>
@@ -67,5 +51,5 @@
 <script id="markdown-base" type="application/json">{{ stylesheet | tojson }}</script>
 {% endblock %}
 {% block scripts %}
-<script src="{{ base }}assets/js/markdown.js"></script>
+<script src="{{ base }}assets/js/markdown.js?v={{ versions["markdown.js"] }}"></script>
 {% endblock %}

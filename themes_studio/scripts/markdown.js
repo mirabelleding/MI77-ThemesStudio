@@ -254,11 +254,6 @@
         controls();
         render();
     });
-    el('reset').addEventListener('click', () => {
-        state = structuredClone(defaults);
-        controls();
-        render();
-    });
     el('copy').addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(generate());

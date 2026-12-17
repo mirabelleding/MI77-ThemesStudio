@@ -1,10 +1,10 @@
+import json
 import os
 import shutil
 import tempfile
 from hashlib import sha256
 from pathlib import Path
 
-import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from themes_studio.preview import editor_sample, markdown_sample
@@ -18,6 +18,7 @@ PAGES = (
     ("vscode/", "editor", "vscode.html.j2"),
     ("vscode/editor/", "editor", "vscode.html.j2"),
     ("vscode/markdown/", "markdown", "markdown.html.j2"),
+    ("vscode/mermaid/", "mermaid", "mermaid.html.j2"),
 )
 
 
@@ -28,12 +29,12 @@ def build() -> Path:
         undefined=StrictUndefined,
         keep_trailing_newline=True,
     )
-    presets = {
-        name: yaml.safe_load(
-            (STUDIO / "presets" / f"{name}.yml")
+    themes = {
+        name: json.loads(
+            (STUDIO / "themes" / f"{name}.json")
             .read_text(encoding="utf-8")
         )
-        for name in ("terminal", "vscode", "markdown")
+        for name in ("terminal", "vscode", "markdown", "mermaid")
     }
     editor_lines = editor_sample(
         STUDIO / "previews/main.py"
@@ -41,13 +42,19 @@ def build() -> Path:
     markdown_html = markdown_sample(
         STUDIO / "previews/document.md"
     )
+    mermaid_source = (
+        STUDIO / "previews/diagram.mmd"
+    ).read_text(encoding="utf-8")
     stylesheet = (
         ROOT / "vscode" / "markdown" / "mi77.css"
     ).read_text(encoding="utf-8")
 
-    common_css_version = sha256(
-        (STUDIO / "styles/common.css").read_bytes()
-    ).hexdigest()[:12]
+    versions = {
+        path.name: sha256(path.read_bytes()).hexdigest()[:12]
+        for directory in ("styles", "scripts")
+        for path in (STUDIO / directory).iterdir()
+        if path.is_file()
+    }
 
     if OUTPUT.exists() and (
         not OUTPUT.is_dir()
@@ -87,11 +94,12 @@ def build() -> Path:
                 base=base,
                 page=page,
                 route=route,
-                data=presets[name],
+                data=themes[name],
                 stylesheet=stylesheet,
-                common_css_version=common_css_version,
+                versions=versions,
                 editor_lines=editor_lines,
                 markdown_html=markdown_html,
+                mermaid_source=mermaid_source,
                 canonical=(
                     "vscode/editor/"
                     if page == "editor" else route

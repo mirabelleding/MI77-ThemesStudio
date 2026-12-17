@@ -1,7 +1,7 @@
 {% extends "base.html.j2" %}
 {% from "components.html.j2" import studio_tabs %}
 {% block styles %}
-<link rel="stylesheet" href="{{ base }}assets/css/vscode.css">
+<link rel="stylesheet" href="{{ base }}assets/css/vscode.css?v={{ versions["vscode.css"] }}">
 {% endblock %}
 {% block content %}
 {% raw %}
@@ -144,5 +144,5 @@
 {% endblock %}
 {% block scripts %}
 <script id="editor-sample" type="application/json">{{ editor_lines | tojson }}</script>
-<script src="{{ base }}assets/js/vscode.js"></script>
+<script src="{{ base }}assets/js/vscode.js?v={{ versions["vscode.js"] }}"></script>
 {% endblock %}

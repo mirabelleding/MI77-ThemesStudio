@@ -11,7 +11,12 @@ def test_preview_navigation(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "OUTPUT", tmp_path / "site")
     site = builder.build()
 
-    for route in ("vscode", "vscode/editor", "vscode/markdown"):
+    for route, name, target in (
+        ("vscode", "editor-sample", "editor"),
+        ("vscode/editor", "editor-sample", "editor"),
+        ("vscode/markdown", "markdown-sample", "markdown"),
+        ("vscode/mermaid", "mermaid-sample", "mermaid"),
+    ):
         page = (
             site / route / "index.html"
         ).read_text(encoding="utf-8")
@@ -25,9 +30,16 @@ def test_preview_navigation(tmp_path, monkeypatch):
             ),
             page,
         )
-        name = (
-            "markdown-sample" if route.endswith("markdown")
-            else "editor-sample"
+        navigation = re.search(
+            r'<nav class="studio-tabs"[^>]*>(.*?)</nav>',
+            page, re.S,
+        )
+        assert navigation is not None
+        links = re.findall(r'href="([^"]+)"', navigation[1])
+        assert len(links) == 3
+        assert re.search(
+            rf'vscode/{target}/" aria-current="page"',
+            navigation[1],
         )
         data = re.search(
             rf'<script id="{name}" type="application/json">(.*?)</script>',
