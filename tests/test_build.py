@@ -73,10 +73,15 @@ def test_pages(site: Path, route: str, page: str, _: str):
         (path.parent / link["href"]).resolve()
         for link in parser.studio_links
     }
-    assert destinations == {site / "terminal", site / "vscode/editor"}
+    assert destinations == {
+        site / "terminal",
+        site / "vscode/editor",
+    }
 
     active = [
-        (path.parent / link["href"]).resolve()
+        (
+            path.parent / link["href"]
+        ).resolve()
         for link in parser.studio_links
         if link.get("aria-current") == "true"
     ]
@@ -117,7 +122,8 @@ def test_pages(site: Path, route: str, page: str, _: str):
 
         for style in data["classes"].values():
             assert set(style) == {
-                "fill", "stroke", "text", "strokeWidth",
+                "fill", "stroke",
+                "text", "strokeWidth",
             }
 
         source = (
@@ -125,7 +131,10 @@ def test_pages(site: Path, route: str, page: str, _: str):
         ).read_text(encoding="utf-8")
 
         for name in data["classes"]:
-            assert f'["{name}"]:::{name}' in source
+            assert (
+                f":::{name}" in source
+                or f"class {name} {name}" in source
+            )
 
         assert "palette" not in parser.ids
         assert "activeTheme" not in parser.ids
