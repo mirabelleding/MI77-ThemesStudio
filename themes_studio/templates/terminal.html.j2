@@ -1,0 +1,167 @@
+{% extends "base.html.j2" %}
+{% block styles %}
+<link rel="stylesheet" href="{{ base }}assets/css/terminal.css?v={{ versions["terminal.css"] }}">
+{% endblock %}
+{% block content %}
+{% raw %}
+<section class="hero">
+      <p class="eyebrow">Bash / Colour Studio</p>
+      <h1>Your terminal.<br><span>Your colours.</span></h1>
+      <p class="subtitle">Customize Bash prompt components in HEX or RGB, preview live effects, and generate a ready-to-use
+        configuration.</p>
+    </section>
+<main class="layout">
+      <div class="stack">
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Preview</h2><span class="pill">Bash</span>
+          </div>
+          <div class="terminal-window">
+            <div class="terminal-header">
+              <div class="window-dots"><i></i><i></i><i></i></div><span>Terminal — prompt preview</span>
+            </div>
+            <div class="terminal-content">
+              <div id="promptPreview" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="preview-options"><label class="toggle-line"><input type="checkbox" id="activeVenv" checked>
+              Simulate active .venv</label><span class="muted">Preview only</span></div>
+        </section>
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Bash Configuration</h2><span class="pill">24-bit RGB</span>
+          </div>
+          <div class="code-window">
+            <pre id="output" aria-live="polite"></pre>
+          </div>
+          <div class="actions" style="margin-top:15px"><button type="button" id="copy" class="button primary">Copy
+              configuration</button><button type="button" id="download" class="button">Download .sh</button></div>
+          <div id="status" class="status" role="status" style="margin-top:12px"></div>
+        </section>
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Apply Configuration</h2>
+          </div>
+          <div class="segmented install-toggle" role="group" aria-label="Bash environment"><button type="button"
+              id="macOSMode" class="active" aria-pressed="true">macOS</button><button type="button" id="linuxMode"
+              aria-pressed="false">Linux / WSL</button></div>
+          <div class="install-steps">
+            <div class="install-step"><span class="install-label">Open the shell initialization file</span>
+              <div class="code-window install-command">
+                <pre id="editCommand">nano ~/.bash_profile</pre><button type="button" class="copy-command"
+                  data-copy-command="editCommand" aria-label="Copy open-file command" title="Copy command"><svg
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+                  </svg></button>
+              </div>
+            </div>
+            <p class="hint">Add the generated configuration to the shell initialization file. Place it after any
+              existing prompt definitions to avoid having it overwritten.</p>
+            <div class="install-step"><span class="install-label">Reload the configuration file</span>
+              <div class="code-window install-command">
+                <pre id="reloadCommand">source ~/.bash_profile</pre><button type="button" class="copy-command"
+                  data-copy-command="reloadCommand" aria-label="Copy reload command" title="Copy command"><svg
+                    viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+                    <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+                  </svg></button>
+              </div>
+            </div>
+            <p class="hint">If a virtual environment is already active, deactivate and reactivate it after applying the
+              changes.</p>
+          </div>
+        </section>
+      </div>
+      <div class="stack">
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Themes</h2><span class="muted">Presets</span>
+          </div>
+          <div id="presets" class="preset-grid"></div>
+        </section>
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Prompt Settings</h2>
+          </div>
+          <div class="settings">
+            <div class="field"><label for="pathMode">Directory display</label><select class="select-input"
+                id="pathMode">
+                <option value="full">Full path</option>
+                <option value="short">Directory name only</option>
+              </select></div>
+            <div class="field">
+              <div class="field-label-row">
+                <label for="venvMode">venv</label>
+                <label class="aux-toggle" title="Add a space after the virtual environment prefix">
+                  <span>Trailing space</span>
+                  <input type="checkbox" id="venvSpacing" checked>
+                </label>
+              </div>
+              <select class="select-input" id="venvMode">
+                <option value="yes">Show when active</option>
+                <option value="no">Hide</option>
+              </select>
+            </div>
+            <div class="field"><label for="previewPath">Preview working directory</label><input id="previewPath"
+                class="small-input" value="~/projects/repository" maxlength="90" spellcheck="false"></div>
+            <div class="field"><label for="previewVenv">Preview environment name</label><input id="previewVenv"
+                class="small-input" value=".venv" maxlength="36" spellcheck="false"></div>
+            <div class="field"><label for="previewUser">Preview username</label><input id="previewUser"
+                class="small-input" value="username" maxlength="36" spellcheck="false"></div>
+            <div class="field"><label for="previewHost">Preview hostname</label><input id="previewHost"
+                class="small-input" value="hostname" maxlength="36" spellcheck="false"></div>
+            <div class="font-options" role="group" aria-label="Font weight options">
+              <span class="font-options-title">Font weight</span>
+              <div class="font-options-toggles">
+                <label class="bold-toggle" title="Virtual environment"><input type="checkbox" data-bold-group="venv"
+                    aria-label="Bold virtual environment"><span>.venv</span></label>
+                <label class="bold-toggle" title="Username, @, hostname and :"><input type="checkbox"
+                    data-bold-group="identity" aria-label="Bold username and hostname"><span>user@host</span></label>
+                <label class="bold-toggle" title="Working directory and prompt symbol"><input type="checkbox"
+                    data-bold-group="directory"
+                    aria-label="Bold directory and prompt symbol"><span>directory</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="settings-footer"><button type="button" id="reset" class="button subtle">Reset to default</button>
+          </div>
+        </section>
+        <section class="panel panel-pad">
+          <div class="panel-heading">
+            <h2>Customize Individual Colours</h2>
+            <div class="segmented" role="group" aria-label="Colour input format"><button type="button" id="hexMode"
+                class="active" aria-pressed="true">HEX</button><button type="button" id="rgbMode"
+                aria-pressed="false">RGB</button></div>
+          </div>
+          <p class="section-help">Select a colour using the gradient picker, or enter a HEX or RGB value.</p>
+          <div class="color-rows" id="colorRows"></div>
+        </section>
+      </div>
+    </main>
+{% endraw %}
+{% endblock %}
+{% block dialogs %}
+{% raw %}
+<div id="pickerPanel" class="picker-popover" role="dialog" aria-label="Colour picker" hidden>
+    <div class="picker-top"><span id="pickerName" class="picker-name">Colour picker</span><button id="pickerClose"
+        class="picker-close" type="button" aria-label="Close colour picker">×</button></div>
+    <div class="picker-controls">
+      <div id="svArea" class="sv-area" role="group" tabindex="0" aria-label="Saturation and brightness"><span
+          id="svHandle" class="sv-handle"></span></div>
+      <div id="hueArea" class="hue-area" role="slider" tabindex="0" aria-label="Hue" aria-orientation="vertical"
+        aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><span id="hueHandle" class="hue-handle"></span></div>
+    </div>
+    <div class="picker-bottom"><span id="pickerCurrent" class="picker-current"></span><input id="pickerHex"
+        class="picker-hex" aria-label="HEX colour" maxlength="7" spellcheck="false"></div>
+    <div class="picker-rgb"><label>Red<input id="pickerR" type="number" min="0" max="255"></label><label>Green<input
+          id="pickerG" type="number" min="0" max="255"></label><label>Blue<input id="pickerB" type="number" min="0"
+          max="255"></label></div>
+    <p class="picker-help">Drag in the square to adjust saturation and brightness. Drag the rainbow slider to change
+      hue.</p>
+  </div>
+{% endraw %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ base }}assets/js/terminal.js?v={{ versions["terminal.js"] }}"></script>
+{% endblock %}

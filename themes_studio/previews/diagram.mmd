@@ -1,0 +1,28 @@
+flowchart TD
+    subgraph outer["Subgraph"]
+        pink["pink"]:::pink
+        rose("rose"):::rose
+        lightPink(["lightPink"]):::lightPink
+
+        subgraph inner["Nested Subgraph"]
+            magenta{"magenta"}:::magenta
+            purple[("purple")]:::purple
+            violet@{ shape: cloud, label: "violet" }
+        end
+
+        lavender[/"lavender"/]:::lavender
+        amber{{"amber"}}:::amber
+        slate(("slate")):::slate
+
+        pink --> magenta
+        rose -.-> purple
+        lightPink --> violet
+
+        magenta --> lavender
+        purple --> amber
+        violet -.-> slate
+    end
+
+    class violet violet
+    style outer fill:#2b2431,stroke:#e6a0c4,fill-opacity:0.65
+    style inner fill:#2b2431,stroke:#c3a5ff,stroke-dasharray:5 4

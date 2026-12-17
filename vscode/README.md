@@ -129,6 +129,7 @@ constant.numeric                     → numbers
 
 support.function.builtin             → built-in functions
 support.type.python                  → built-in Python types
+support.type.property-name.json      → JSON property names
 
 punctuation.definition.decorator.python
                                      → decorator @ symbol

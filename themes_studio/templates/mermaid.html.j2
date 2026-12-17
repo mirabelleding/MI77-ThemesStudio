@@ -1,0 +1,52 @@
+{% extends "base.html.j2" %}
+{% from "components.html.j2" import studio_tabs, preview_theme %}
+{% block styles %}
+<link rel="stylesheet" href="{{ base }}assets/css/document.css?v={{ versions['document.css'] }}">
+<link rel="stylesheet" href="{{ base }}assets/css/mermaid.css?v={{ versions['mermaid.css'] }}">
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">EDITOR / MERMAID STUDIO</p>
+  <h1>Your diagrams.<br><span>Your colours.</span></h1>
+  <p class="subtitle">Configure and preview reusable Mermaid colour classes.</p>
+</section>
+<main class="layout mermaid-layout">
+  <div class="stack">
+    <section class="panel panel-pad">
+      <div class="panel-heading preview-heading">
+        <h2>Preview</h2>
+        {{ studio_tabs(base, page) }}
+        {{ preview_theme() }}
+      </div>
+      <div id="diagramPreview" aria-label="Mermaid diagram preview" aria-busy="true">
+        <p>Loading Mermaid…</p>
+      </div>
+      <p id="renderStatus" class="muted" role="status"></p>
+    </section>
+    <section class="panel panel-pad">
+      <div class="panel-heading">
+        <h2>Generated configuration</h2>
+        <select id="exportFormat" aria-label="Export format">
+          <option value="classes">Colour classes (.mmd)</option>
+          <option value="json">Palette JSON</option>
+        </select>
+      </div>
+      <pre class="output"><code id="output"></code></pre>
+      <div class="actions">
+        <button id="copy" class="button primary" type="button">Copy configuration</button>
+        <button id="download" class="button" type="button">Download</button>
+      </div>
+      <p id="status" role="status" class="muted"></p>
+      <p class="muted">Insert the colour classes into a Mermaid diagram and assign them using <code>:::className</code>.</p>
+    </section>
+  </div>
+  <section class="panel panel-pad">
+    <div class="panel-heading"><h2>MI77-Themes</h2></div>
+    <div id="controls"></div>
+  </section>
+</main>
+<script id="mermaid-sample" type="application/json">{{ mermaid_source | tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ base }}assets/js/mermaid.js?v={{ versions['mermaid.js'] }}"></script>
+{% endblock %}

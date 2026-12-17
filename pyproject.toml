@@ -1,0 +1,25 @@
+[project]
+name = "MI77-ThemesStudio"
+version = "0.1.0"
+requires-python = ">=3.11"
+description = "Interactive configuration studio for customizing development environments, by MI77-LAB."
+authors = [
+    {name = "MI77-LAB"},
+]
+
+dependencies = [
+    "jedi>=0.19,<1",
+    "jinja2>=3.1,<4",
+    "mistune>=3,<4",
+    "pygments>=2.18,<3",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

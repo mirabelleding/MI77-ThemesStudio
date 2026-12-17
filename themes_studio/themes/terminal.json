@@ -1,0 +1,76 @@
+{
+    "presets": [
+        {
+            "name": "MI77-Config",
+            "hex": [
+                "#FF87AF",
+                "#AF87FF",
+                "#AF87FF",
+                "#AF87FF",
+                "#AF87FF",
+                "#FFAFD7",
+                "#FFAFD7"
+            ]
+        },
+        {
+            "name": "Lilac Rose",
+            "hex": [
+                "#D7AFFF",
+                "#FF87AF",
+                "#FF87AF",
+                "#FF87AF",
+                "#FF87AF",
+                "#AF87FF",
+                "#AF87FF"
+            ]
+        },
+        {
+            "name": "Pastel Pink",
+            "hex": [
+                "#FFAFD7",
+                "#AF87FF",
+                "#AF87FF",
+                "#AF87FF",
+                "#AF87FF",
+                "#FF87AF",
+                "#FF87AF"
+            ]
+        },
+        {
+            "name": "Ocean",
+            "hex": [
+                "#87D7FF",
+                "#5FD7D7",
+                "#5FD7D7",
+                "#5FAFFF",
+                "#5FAFFF",
+                "#AE8DF1",
+                "#AE8DF1"
+            ]
+        },
+        {
+            "name": "Classic Linux",
+            "hex": [
+                "#BCBCBC",
+                "#87D787",
+                "#87D787",
+                "#87D787",
+                "#EEEEEE",
+                "#5FAFFF",
+                "#EEEEEE"
+            ]
+        },
+        {
+            "name": "Golden Hour",
+            "hex": [
+                "#FFD700",
+                "#FF8700",
+                "#FF8700",
+                "#FFAFAF",
+                "#FFAFAF",
+                "#FF9E3E",
+                "#FF9E3E"
+            ]
+        }
+    ]
+}

@@ -1,0 +1,59 @@
+{
+    "name": "mi77-themes",
+    "classes": {
+        "pink": {
+            "fill": "#6e4963",
+            "stroke": "#f0a6ca",
+            "text": "#ffd4eb",
+            "strokeWidth": 1
+        },
+        "rose": {
+            "fill": "#543b42",
+            "stroke": "#e8b4b8",
+            "text": "#f4d3d6",
+            "strokeWidth": 1
+        },
+        "lightPink": {
+            "fill": "#47343e",
+            "stroke": "#ffb2da",
+            "text": "#ffe5f8",
+            "strokeWidth": 1
+        },
+        "magenta": {
+            "fill": "#78456e",
+            "stroke": "#d98ac7",
+            "text": "#f5c6eb",
+            "strokeWidth": 1
+        },
+        "purple": {
+            "fill": "#564072",
+            "stroke": "#c3a5ff",
+            "text": "#e4d6ff",
+            "strokeWidth": 1
+        },
+        "violet": {
+            "fill": "#352e50",
+            "stroke": "#ad9afb",
+            "text": "#d9d0ff",
+            "strokeWidth": 1
+        },
+        "lavender": {
+            "fill": "#504861",
+            "stroke": "#d5c4ef",
+            "text": "#ede5fa",
+            "strokeWidth": 1
+        },
+        "amber": {
+            "fill": "#715d47",
+            "stroke": "#fca875",
+            "text": "#ffdbb9",
+            "strokeWidth": 1
+        },
+        "slate": {
+            "fill": "#242d38",
+            "stroke": "#94bfff",
+            "text": "#d2e4fa",
+            "strokeWidth": 1
+        }
+    }
+}
