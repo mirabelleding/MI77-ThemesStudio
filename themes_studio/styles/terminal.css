@@ -12,7 +12,7 @@ select:focus-visible {
 }
 
 .topbar {
-  height: 78px;
+  height: var(--studio-header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
