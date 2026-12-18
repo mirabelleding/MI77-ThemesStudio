@@ -40,6 +40,14 @@ button {
       letter-spacing: 0;
     }
 
+a.brand-mark,
+a.brand-mark:hover,
+a.brand-mark:visited {
+    text-decoration: none;
+    color: #17111f;
+}
+
+
 .topbar .studio-nav {
     display: flex;
     align-self: stretch;
@@ -78,7 +86,7 @@ button {
 @media (max-width: 600px) {
     .shell .topbar {
         height: auto;
-        min-height: 68px;
+        min-height: var(--studio-header-height);;
         flex-wrap: wrap;
     }
 
@@ -92,7 +100,7 @@ button {
 }
 
 .hero {
-      padding: 52px 0 32px;
+      padding: 24px 0 22px;
     }
 
 .eyebrow {

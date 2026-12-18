@@ -6,6 +6,8 @@ let revision = 0;
 let timer;
 let pending = Promise.resolve();
 let engine;
+const view = { zoom: 1, x: 0, y: 0 };
+let disposeViewer;
 
 function configuration() {
     const dark = mode === 'dark';
@@ -67,6 +69,217 @@ function renderOutput() {
     el('output').textContent = exportContent().text;
 }
 
+function enableDiagramViewer(preview) {
+    const svg = preview.querySelector('svg');
+
+    if (!svg?.hasAttribute('viewBox')) return;
+
+    const { x, y, width, height } = svg.viewBox.baseVal;
+
+    if (width <= 0 || height <= 0) return;
+
+    const bounds = { x, y, width, height };
+    const maxZoom = 8;
+    let fit = bounds;
+    const viewer = document.createElement('div');
+    const viewport = document.createElement('div');
+    const toolbar = document.createElement('div');
+    viewer.className = 'diagram-viewer';
+    viewport.className = 'diagram-viewport';
+    viewport.tabIndex = 0;
+    viewport.setAttribute('role', 'group');
+    viewport.setAttribute('aria-label', 'Mermaid diagram');
+    toolbar.className = 'diagram-toolbar';
+    toolbar.setAttribute('role', 'group');
+    toolbar.setAttribute('aria-label', 'Diagram zoom controls');
+    svg.style.aspectRatio = `${width} / ${height}`;
+    viewport.append(svg);
+    viewer.append(viewport, toolbar);
+    preview.replaceChildren(viewer);
+
+    function button(label, title, action) {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.textContent = label;
+        element.title = title;
+        element.setAttribute('aria-label', title);
+        element.addEventListener('click', action);
+        toolbar.append(element);
+        return element;
+    }
+
+    const plus = button('+', 'Zoom in', () => zoomBy(1.25));
+    const minus = button('−', 'Zoom out', () => zoomBy(1 / 1.25));
+
+    function updateView() {
+        const limit = 1 - 1 / view.zoom;
+        view.x = Math.max(0, Math.min(limit, view.x));
+        view.y = Math.max(0, Math.min(limit, view.y));
+        svg.setAttribute('viewBox', [
+            fit.x + view.x * fit.width,
+            fit.y + view.y * fit.height,
+            fit.width / view.zoom,
+            fit.height / view.zoom,
+        ].join(' '));
+        viewport.dataset.zoomed = String(view.zoom > 1);
+        minus.disabled = view.zoom <= 1;
+        plus.disabled = view.zoom >= maxZoom;
+    }
+
+    function fitViewport() {
+        const rect = svg.getBoundingClientRect();
+
+        if (!rect.width || !rect.height) return;
+
+        const ratio = rect.width / rect.height;
+        const w = Math.max(bounds.width, bounds.height * ratio);
+        const h = w / ratio;
+        fit = {
+            x: bounds.x + (bounds.width - w) / 2,
+            y: bounds.y + (bounds.height - h) / 2,
+            width: w,
+            height: h,
+        };
+        updateView();
+    }
+
+    function resetView() {
+        Object.assign(view, { zoom: 1, x: 0, y: 0 });
+        updateView();
+    }
+
+    function center() {
+        const rect = svg.getBoundingClientRect();
+        return {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2,
+        };
+    }
+
+    function transform(zoom, from, to = from) {
+        const matrix = svg.getScreenCTM();
+
+        if (!matrix) return;
+
+        const inverse = matrix.inverse();
+        const a = new DOMPoint(from.x, from.y).matrixTransform(inverse);
+        const b = new DOMPoint(to.x, to.y).matrixTransform(inverse);
+        const next = Math.max(1, Math.min(maxZoom, zoom));
+        const ratio = view.zoom / next;
+        const left = fit.x + view.x * fit.width;
+        const top = fit.y + view.y * fit.height;
+        view.x = (a.x - fit.x - (b.x - left) * ratio) / fit.width;
+        view.y = (a.y - fit.y - (b.y - top) * ratio) / fit.height;
+        view.zoom = next;
+        updateView();
+    }
+
+    function zoomBy(factor, point = center()) {
+        transform(view.zoom * factor, point);
+    }
+
+    function point(event) {
+        return { x: event.clientX, y: event.clientY };
+    }
+
+    viewport.addEventListener('wheel', event => {
+        // Preserve ordinary page scrolling.
+        if (!event.ctrlKey && !event.metaKey) return;
+
+        event.preventDefault();
+        const unit = event.deltaMode === 1 ? 16
+            : event.deltaMode === 2 ? viewport.clientHeight : 1;
+        zoomBy(Math.exp(-event.deltaY * unit * .002), point(event));
+    }, { passive: false });
+
+    const pointers = new Map();
+
+    function midpoint(a, b) {
+        return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
+
+    function distance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+    }
+
+    viewport.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if (event.pointerType === 'mouse' && view.zoom === 1) return;
+        if (pointers.size >= 2) return;
+
+        pointers.set(event.pointerId, point(event));
+        viewport.setPointerCapture(event.pointerId);
+
+        if (event.pointerType === 'mouse') {
+            viewport.focus({ preventScroll: true });
+            event.preventDefault();
+        }
+
+        if (view.zoom > 1 || pointers.size === 2) {
+            viewport.classList.add('is-dragging');
+        }
+    });
+
+    viewport.addEventListener('dragstart', event => {
+        if (view.zoom > 1) event.preventDefault();
+    });
+
+    viewport.addEventListener('pointermove', event => {
+        if (!pointers.has(event.pointerId)) return;
+
+        const before = [...pointers.values()];
+        pointers.set(event.pointerId, point(event));
+        const after = [...pointers.values()];
+
+        if (after.length === 2) {
+            const previousDistance = distance(...before);
+
+            if (previousDistance > 0) {
+                const zoom = view.zoom * distance(...after)
+                    / previousDistance;
+                transform(zoom, midpoint(...before), midpoint(...after));
+            }
+        } else if (view.zoom > 1) {
+            transform(view.zoom, before[0], after[0]);
+        }
+    });
+
+    function endPointer(event) {
+        pointers.delete(event.pointerId);
+        if (!pointers.size) viewport.classList.remove('is-dragging');
+    }
+
+    for (const name of [
+        'pointerup', 'pointercancel', 'lostpointercapture',
+    ]) {
+        viewport.addEventListener(name, endPointer);
+    }
+
+    viewport.addEventListener('keydown', event => {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (view.zoom === 1 && event.key.startsWith('Arrow')) return;
+
+        const step = .1 / view.zoom;
+
+        switch (event.key) {
+            case '+': case '=': zoomBy(1.25); break;
+            case '-': zoomBy(1 / 1.25); break;
+            case '0': case 'Home': resetView(); break;
+            case 'ArrowLeft': view.x -= step; updateView(); break;
+            case 'ArrowRight': view.x += step; updateView(); break;
+            case 'ArrowUp': view.y -= step; updateView(); break;
+            case 'ArrowDown': view.y += step; updateView(); break;
+            default: return;
+        }
+        event.preventDefault();
+    });
+
+    fitViewport();
+    const observer = new ResizeObserver(fitViewport);
+    observer.observe(svg);
+    return () => observer.disconnect();
+}
+
 function render() {
     renderOutput();
     const ticket = ++revision;
@@ -103,10 +316,14 @@ function render() {
                 );
 
                 if (ticket === revision) {
+                    disposeViewer?.();
                     preview.innerHTML = svg;
+                    disposeViewer = enableDiagramViewer(preview);
                 }
             } catch (error) {
                 if (ticket === revision) {
+                    disposeViewer?.();
+                    disposeViewer = undefined;
                     preview.replaceChildren();
                     el('renderStatus').textContent = (
                         'Unable to render Mermaid. '
@@ -150,18 +367,19 @@ function row(parent, label, ...inputs) {
     parent.append(item);
 }
 
-function colour(parent, label, value, change) {
+function colour(parent, name, label, value, change) {
+    const description = `${name} ${label}`;
     const picker = document.createElement('input');
     picker.type = 'color';
     picker.value = value;
-    picker.setAttribute('aria-label', label);
+    picker.setAttribute('aria-label', description);
     const hex = document.createElement('input');
     hex.type = 'text';
     hex.className = 'hex-value';
     hex.maxLength = 7;
     hex.value = value.toUpperCase();
     hex.spellcheck = false;
-    hex.setAttribute('aria-label', `${label} HEX`);
+    hex.setAttribute('aria-label', `${description} HEX`);
 
     picker.addEventListener('input', () => {
         hex.value = picker.value.toUpperCase();
@@ -181,13 +399,13 @@ function colour(parent, label, value, change) {
     row(parent, label, picker, hex);
 }
 
-function number(parent, label, value, bounds, change) {
+function number(parent, name, label, value, bounds, change) {
     const [min, max, step] = bounds;
     const input = document.createElement('input');
     Object.assign(input, {
         type: 'number', min, max, step, value,
     });
-    input.setAttribute('aria-label', label);
+    input.setAttribute('aria-label', `${name} ${label}`);
     let current = value;
 
     input.addEventListener('input', () => {
@@ -204,9 +422,8 @@ function number(parent, label, value, bounds, change) {
 }
 
 function classControls(parent, name, style) {
-    const card = document.createElement('details');
+    const card = document.createElement('div');
     card.className = 'class-card';
-    const summary = document.createElement('summary');
     const swatch = document.createElement('span');
     swatch.className = 'class-swatch';
     swatch.textContent = name;
@@ -217,21 +434,20 @@ function classControls(parent, name, style) {
         swatch.style.borderWidth = `${style.strokeWidth}px`;
     };
     update();
-    summary.append(swatch);
-    card.append(summary);
+    card.append(swatch);
     parent.append(card);
 
     for (const [key, label] of [
         ['fill', 'Fill'], ['stroke', 'Stroke'], ['text', 'Text'],
     ]) {
-        colour(card, `${name} ${label}`, style[key], value => {
+        colour(card, name, label, style[key], value => {
             style[key] = value;
             update();
         });
     }
 
     number(
-        card, `${name} stroke width`, style.strokeWidth,
+        card, name, 'Width', style.strokeWidth,
         [0.5, 5, 0.5], value => {
             style.strokeWidth = value;
             update();

@@ -22,7 +22,7 @@ a:hover {
 }
 
 .topbar {
-  height: 78px;
+  height: var(--studio-header-height);
   border-bottom: 1px solid var(--studio-line);
   display: flex;
   align-items: center;
