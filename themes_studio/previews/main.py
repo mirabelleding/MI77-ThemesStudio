@@ -10,10 +10,10 @@ class MI77:
         self.lab = lab
 
     @staticmethod
-    def inspirations() -> Any:
+    def execute() -> Any:
         return "building interesting software."
 
-    def experiments(self) -> Sequence[Any]:
+    def inspirations(self) -> Sequence[Any]:
         with mp.Pool(processes=7) as pool:
             experimentations = pool.map(
                 some_magic, self.lab
