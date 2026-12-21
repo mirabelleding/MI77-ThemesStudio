@@ -1,8 +1,8 @@
 {% macro studio_tabs(base, page) -%}
-<nav class="studio-tabs" aria-label="VS Code studio">
-  <a href="{{ base }}vscode/editor/"{% if page == 'editor' %} aria-current="page"{% endif %}>Editor</a>
-  <a href="{{ base }}vscode/markdown/"{% if page == 'markdown' %} aria-current="page"{% endif %}>Markdown</a>
-  <a href="{{ base }}vscode/mermaid/"{% if page == 'mermaid' %} aria-current="page"{% endif %}>Mermaid</a>
+<nav class="studio-tabs" aria-label="Editor studio">
+  <a href="{{ base }}editor/vscode/"{% if page == 'editor' %} aria-current="page"{% endif %}>VS Code</a>
+  <a href="{{ base }}editor/markdown/"{% if page == 'markdown' %} aria-current="page"{% endif %}>Markdown</a>
+  <a href="{{ base }}editor/mermaid/"{% if page == 'mermaid' %} aria-current="page"{% endif %}>Mermaid</a>
 </nav>
 {%- endmacro %}
 

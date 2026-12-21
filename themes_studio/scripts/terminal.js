@@ -42,7 +42,7 @@ const initial = Object.fromEntries(
     segments.map((s, i) => [s.key, presets[0].hex[i]]),
 );
 const defaultBold = () => Object.fromEntries(
-    segments.map(s => [s.key, false]),
+    segments.map(s => [s.key, s.key !== 'venv']),
 );
 const state = {
     colors: { ...initial },
@@ -601,10 +601,12 @@ el('reset').addEventListener('click', () => {
     state.preset = presets[0].name;
     el('pathMode').value = 'full';
     el('venvMode').value = 'yes';
-    el('previewUser').value = 'username';
-    el('previewHost').value = 'hostname';
-    el('previewPath').value = '~/projects/repository';
-    el('previewVenv').value = '.venv';
+    for (const id of [
+        'previewUser', 'previewHost',
+        'previewPath', 'previewVenv',
+    ]) {
+        el(id).value = el(id).defaultValue;
+    }
     el('activeVenv').checked = true;
     el('venvSpacing').checked = true;
     setMode('hex');
@@ -616,52 +618,11 @@ el('reset').addEventListener('click', () => {
 const feedback = message => {
     el('status').textContent = message;
 };
-const copyText = async text => {
-    try {
-        await navigator.clipboard.writeText(text);
-
-        return true;
-    } catch {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        temp.style.position = 'fixed';
-        temp.style.opacity = '0';
-        document.body.append(temp);
-        temp.select();
-        const success = document.execCommand('copy');
-        temp.remove();
-
-        return success;
-    }
-};
 el('copy').addEventListener('click', async () => feedback(
-    await copyText(generate())
+    await studioCopyText(generate())
         ? 'Configuration copied to clipboard.'
         : 'Copy unavailable. Select the code manually.',
 ));
-document.querySelectorAll('[data-copy-command]').forEach(button => {
-    const original = button.innerHTML;
-    button.addEventListener('click', async () => {
-        if (!await copyText(
-            el(button.dataset.copyCommand).textContent,
-        )) {
-            return;
-        }
-
-        button.innerHTML = (
-            '<svg viewBox="0 0 24 24" aria-hidden="true">'
-            + '<path d="m5 12 4 4L19 6"></path></svg>'
-        );
-        button.classList.add('copied');
-        button.title = 'Copied';
-        clearTimeout(button.copyFeedbackTimer);
-        button.copyFeedbackTimer = setTimeout(() => {
-            button.innerHTML = original;
-            button.classList.remove('copied');
-            button.title = 'Copy command';
-        }, 1300);
-    });
-});
 el('download').addEventListener('click', () => {
     const blob = new Blob(
         [generate() + '\n'], { type: 'text/x-shellscript' },

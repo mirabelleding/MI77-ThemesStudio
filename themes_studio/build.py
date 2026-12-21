@@ -15,11 +15,18 @@ OUTPUT = ROOT / "build" / "website"
 MARKER = ".themes-studio"
 PAGES = (
     ("terminal/", "terminal", "terminal.html.j2"),
-    ("vscode/", "editor", "vscode.html.j2"),
-    ("vscode/editor/", "editor", "vscode.html.j2"),
-    ("vscode/markdown/", "markdown", "markdown.html.j2"),
-    ("vscode/mermaid/", "mermaid", "mermaid.html.j2"),
+    ("editor/vscode/", "editor", "vscode.html.j2"),
+    ("editor/markdown/", "markdown", "markdown.html.j2"),
+    ("editor/mermaid/", "mermaid", "mermaid.html.j2"),
 )
+REDIRECTS = {
+    "": "editor/vscode/",
+    "editor/": "editor/vscode/",
+    "vscode/": "editor/vscode/",
+    "vscode/editor/": "editor/vscode/",
+    "vscode/markdown/": "editor/markdown/",
+    "vscode/mermaid/": "editor/mermaid/",
+}
 
 
 def build() -> Path:
@@ -78,11 +85,14 @@ def build() -> Path:
             STUDIO / "scripts",
             staging / "assets/js",
         )
-        shutil.copytree(
-            ROOT / "vscode/markdown",
-            staging / "vscode/markdown",
-            ignore=shutil.ignore_patterns("index.html", "__pycache__"),
-        )
+        for route in ("editor/markdown", "vscode/markdown"):
+            shutil.copytree(
+                ROOT / "vscode/markdown",
+                staging / route,
+                ignore=shutil.ignore_patterns(
+                    "index.html", "__pycache__",
+                ),
+            )
 
         for route, page, template in PAGES:
             destination = staging / route / "index.html"
@@ -100,17 +110,18 @@ def build() -> Path:
                 editor_lines=editor_lines,
                 markdown_html=markdown_html,
                 mermaid_source=mermaid_source,
-                canonical=(
-                    "vscode/editor/"
-                    if page == "editor" else route
-                ),
+                canonical=route,
             )
             destination.write_text(html, encoding="utf-8")
 
-        (staging / "index.html").write_text(
-            env.get_template("index.html.j2").render(),
-            encoding="utf-8",
-        )
+        for route, target in REDIRECTS.items():
+            destination = staging / route / "index.html"
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            base = "../" * len(Path(route).parts)
+            html = env.get_template("index.html.j2").render(
+                target=base + target,
+            )
+            destination.write_text(html, encoding="utf-8")
         (staging / ".nojekyll").touch()
         (staging / MARKER).touch()
         backup = Path(temporary) / "previous"

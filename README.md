@@ -2,7 +2,7 @@
 
 A collection of themes and configurations for development environments, by MI77-LAB.
 
-### [Launch Studio](https://mirabelleding.github.io/MI77-ThemesStudio/terminal/)
+### [Launch Studio](https://mirabelleding.github.io/MI77-ThemesStudio/)
 
 A configuration studio for customizing development environments, with real-time previews, configurable appearance, and exportable settings.
 
@@ -13,9 +13,9 @@ Supports Bash terminal prompts, VS Code editor themes, Markdown preview styling,
 ### Studios
 
 - [Terminal](https://mirabelleding.github.io/MI77-ThemesStudio/terminal/)
-- [VS Code Editor](https://mirabelleding.github.io/MI77-ThemesStudio/vscode/editor/)
-- [Markdown](https://mirabelleding.github.io/MI77-ThemesStudio/vscode/markdown/)
-- [Mermaid](https://mirabelleding.github.io/MI77-ThemesStudio/vscode/mermaid/)
+- [VS Code Editor](https://mirabelleding.github.io/MI77-ThemesStudio/editor/vscode/)
+- [Markdown](https://mirabelleding.github.io/MI77-ThemesStudio/editor/markdown/)
+- [Mermaid](https://mirabelleding.github.io/MI77-ThemesStudio/editor/mermaid/)
 
 ### Documentation
 

@@ -13,30 +13,6 @@
             ]
         },
         {
-            "name": "Lilac Rose",
-            "hex": [
-                "#D7AFFF",
-                "#FF87AF",
-                "#FF87AF",
-                "#FF87AF",
-                "#FF87AF",
-                "#AF87FF",
-                "#AF87FF"
-            ]
-        },
-        {
-            "name": "Pastel Pink",
-            "hex": [
-                "#FFAFD7",
-                "#AF87FF",
-                "#AF87FF",
-                "#AF87FF",
-                "#AF87FF",
-                "#FF87AF",
-                "#FF87AF"
-            ]
-        },
-        {
             "name": "Ocean",
             "hex": [
                 "#87D7FF",
@@ -63,13 +39,13 @@
         {
             "name": "Golden Hour",
             "hex": [
-                "#FFD700",
+                "#F1C823",
                 "#FF8700",
                 "#FF8700",
-                "#FFAFAF",
-                "#FFAFAF",
                 "#FF9E3E",
-                "#FF9E3E"
+                "#FF9E3E",
+                "#FFAFAF",
+                "#FFAFAF"
             ]
         }
     ]

@@ -12,10 +12,9 @@ def test_preview_navigation(tmp_path, monkeypatch):
     site = builder.build()
 
     for route, name, target in (
-        ("vscode", "editor-sample", "editor"),
-        ("vscode/editor", "editor-sample", "editor"),
-        ("vscode/markdown", "markdown-sample", "markdown"),
-        ("vscode/mermaid", "mermaid-sample", "mermaid"),
+        ("editor/vscode", "editor-sample", "vscode"),
+        ("editor/markdown", "markdown-sample", "markdown"),
+        ("editor/mermaid", "mermaid-sample", "mermaid"),
     ):
         page = (
             site / route / "index.html"
@@ -38,7 +37,7 @@ def test_preview_navigation(tmp_path, monkeypatch):
         links = re.findall(r'href="([^"]+)"', navigation[1])
         assert len(links) == 3
         assert re.search(
-            rf'vscode/{target}/" aria-current="page"',
+            rf'editor/{target}/" aria-current="page"',
             navigation[1],
         )
         data = re.search(

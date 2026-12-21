@@ -22,7 +22,7 @@
       </div>
       <nav class="studio-nav" id="studioNav" aria-label="Studios">
         <a href="{{ base }}terminal/"{% if page == 'terminal' %} aria-current="true"{% endif %}>Terminal</a>
-        <a href="{{ base }}vscode/editor/"{% if page != 'terminal' %} aria-current="true"{% endif %}>VS Code</a>
+        <a href="{{ base }}editor/vscode/"{% if page != 'terminal' %} aria-current="true"{% endif %}>Editor</a>
       </nav>
     </header>
     {% block content %}{% endblock %}
@@ -30,6 +30,7 @@
   </div>
   {% block dialogs %}{% endblock %}
   <script id="studio-data" type="application/json">{{ data | tojson }}</script>
+  <script src="{{ base }}assets/js/clipboard.js?v={{ versions["clipboard.js"] }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

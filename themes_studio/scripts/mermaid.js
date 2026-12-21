@@ -52,14 +52,14 @@ function diagram() {
 function exportContent() {
     if (el('exportFormat').value === 'classes') {
         return {
-            name: `${theme.name}.mmd`,
+            name: `mi77-mermaid.mmd`,
             text: classDefinitions() + '\n',
             mime: 'text/plain',
         };
     }
 
     return {
-        name: `${theme.name}.json`,
+        name: `mi77-mermaid.json`,
         text: JSON.stringify(theme, null, 4) + '\n',
         mime: 'application/json',
     };
@@ -67,6 +67,11 @@ function exportContent() {
 
 function renderOutput() {
     el('output').textContent = exportContent().text;
+    el('download').textContent = (
+        el('exportFormat').value === 'json'
+        ? 'Download JSON'
+        : 'Download MMD'
+    );
 }
 
 function enableDiagramViewer(preview) {

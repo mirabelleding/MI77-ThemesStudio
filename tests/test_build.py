@@ -75,7 +75,7 @@ def test_pages(site: Path, route: str, page: str, _: str):
     }
     assert destinations == {
         site / "terminal",
-        site / "vscode/editor",
+        site / "editor/vscode",
     }
 
     active = [
@@ -87,7 +87,7 @@ def test_pages(site: Path, route: str, page: str, _: str):
     ]
     expected = (
         site / "terminal" if page == "terminal"
-        else site / "vscode/editor"
+        else site / "editor/vscode"
     )
     assert active == [expected]
 
@@ -143,21 +143,34 @@ def test_pages(site: Path, route: str, page: str, _: str):
         assert "reset" not in parser.ids
 
 
-def test_static_stylesheet_preserved(site):
-    path = Path("vscode/markdown/mi77.css")
+@pytest.mark.parametrize(
+    "route", ("editor/markdown", "vscode/markdown"),
+)
+def test_static_stylesheet_preserved(site, route):
+    for name in ("mi77.css", "preview.png"):
+        source = builder.ROOT / "vscode/markdown" / name
+        destination = site / route / name
 
-    assert (
-        (site / path).read_bytes() == (builder.ROOT / path).read_bytes()
-    )
-    assert (
-        site / "vscode/markdown/preview.png"
-    ).is_file()
+        assert destination.read_bytes() == source.read_bytes()
+
+
+def test_redirects(site):
+    assert builder.REDIRECTS[""] == "editor/vscode/"
+
+    for route, target in builder.REDIRECTS.items():
+        path = site / route / "index.html"
+        page = path.read_text(encoding="utf-8")
+        base = "../" * len(Path(route).parts)
+
+        assert f'content="0; url={base}{target}"' in page
+        assert f'href="{base}{target}"' in page
+        assert (path.parent / base / target / "index.html").is_file()
 
 
 def test_rebuild(site):
     assert builder.build() == site
     assert (
-        site / "vscode/editor/index.html"
+        site / "editor/vscode/index.html"
     ).is_file()
 
 

@@ -6,9 +6,13 @@
 {% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">EDITOR / MERMAID STUDIO</p>
+  <p class="eyebrow">EDITOR / MERMAID</p>
   <h1>Your diagrams.<br><span>Your colours.</span></h1>
-  <p class="subtitle">Configure and preview reusable Mermaid colour classes.</p>
+  <p class="subtitle">
+    Customize node colours, borders and text styling.
+    Preview changes interactively and export reusable
+    Mermaid colour classes or palette JSON.
+  </p>
 </section>
 <main class="layout mermaid-layout">
   <div class="stack">
@@ -34,7 +38,9 @@
       <pre class="output"><code id="output"></code></pre>
       <div class="actions">
         <button id="copy" class="button primary" type="button">Copy configuration</button>
-        <button id="download" class="button" type="button">Download</button>
+        <button id="download" class="button" type="button">
+          Download MMD
+        </button>
       </div>
       <p id="status" role="status" class="muted"></p>
       <p class="muted">Insert the colour classes into a Mermaid diagram and assign them using <code>:::className</code>.</p>

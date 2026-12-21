@@ -6,7 +6,7 @@ unset VIRTUAL_ENV
 
 cd "$(dirname "$0")/.."
 
-PORT="${1:-8000}"
+PORT="${1:-7777}"
 URL="http://localhost:${PORT}"
 
 uv run python -m themes_studio.build

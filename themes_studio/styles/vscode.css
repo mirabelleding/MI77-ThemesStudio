@@ -431,9 +431,40 @@ a:hover {
   color: #aeb0c0
 }
 
-.terminal-line strong {
-  color: #b1647e;
-  font-weight: 600
+.prompt-venv {
+    color: #FF87AF;
+}
+
+.prompt-identity {
+    color: #AF87FF;
+    font-weight: 700;
+}
+
+.prompt-directory {
+    color: #FFAFD7;
+    font-weight: 700;
+}
+
+.prompt-cursor {
+    display: inline-block;
+    width: 4px;
+    height: 1em;
+    opacity: .65;
+    background: var(--cursor);
+    vertical-align: middle;
+    animation: cursor-blink 1s step-end infinite;
+}
+
+@keyframes cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prompt-cursor {
+        animation: none;
+    }
 }
 
 .vs-status {

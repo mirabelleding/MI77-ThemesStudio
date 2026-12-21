@@ -11,7 +11,7 @@
 
 ### Editor Theme
 
-**[MI77 Editor Studio](https://mirabelleding.github.io/MI77-ThemesStudio/vscode/)**
+**[MI77 Editor Studio](https://mirabelleding.github.io/MI77-ThemesStudio/editor/vscode/)**
 
 A visual editor for configuring interface colours and syntax highlighting.
 
@@ -28,13 +28,13 @@ For additional customization options, see the configuration references for
 
 VS Code supports custom Markdown preview styling through the `markdown.styles` setting.
 
-[mi77.css](./markdown/mi77.css) defines a custom visual theme for rendered Markdown documents *(See [preview](./markdown/preview.png))*.
+[mi77.css](./mi77.css) defines a custom visual theme for rendered Markdown documents *(See [preview](./preview.png))*.
 
 Include the following configuration in `settings.json`:
 
 ```json
 "markdown.styles": [
-    "https://mirabelleding.github.io/MI77-ThemesStudio/vscode/markdown/mi77.css"
+    "https://mirabelleding.github.io/MI77-ThemesStudio/editor/markdown/mi77.css"
 ]
 ```
 

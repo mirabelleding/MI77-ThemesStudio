@@ -10,7 +10,7 @@
 
 ### Editor Theme
 
-**[MI77 Editor Studio](https://mirabelleding.github.io/MI77-ThemesStudio/vscode/)**
+**[MI77 Editor Studio](https://mirabelleding.github.io/MI77-ThemesStudio/editor/vscode/)**
 
 A visual editor for configuring interface colours and syntax highlighting.
 
@@ -34,7 +34,7 @@ Include the following configuration in `settings.json`:
 
 ```json
 "markdown.styles": [
-    "https://mirabelleding.github.io/MI77-ThemesStudio/vscode/markdown/mi77.css"
+    "https://mirabelleding.github.io/MI77-ThemesStudio/editor/markdown/mi77.css"
 ]
 ```
 The `markdown.styles` setting accepts HTTPS URLs and workspace-relative

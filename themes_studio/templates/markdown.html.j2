@@ -6,9 +6,12 @@
 {% endblock %}
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">EDITOR / MARKDOWN STUDIO</p>
-  <h1>Markdown preview.<br><span>Configure the rendering.</span></h1>
-  <p class="subtitle">Configure light and dark palettes, typography and document styling. Preview changes and export a VS Code-compatible stylesheet.</p>
+  <p class="eyebrow">EDITOR / MARKDOWN</p>
+  <h1>Your Markdown.<br><span>Your colours.</span></h1>
+  <p class="subtitle">Configure Markdown rendering through customizable light
+    and dark palettes, typography and document styling. Preview changes
+    and export a VS Code-compatible stylesheet.
+  </p>
 </section>
 <main class="layout">
   <div class="stack">
@@ -37,9 +40,19 @@
         <li>Merge the configuration below into <code>settings.json</code>, using the actual workspace-relative path.</li>
         <li>Execute <code>Developer: Reload Window</code>.</li>
       </ol>
-      <pre class="output"><code>"markdown.styles": [".vscode/mi77-markdown.css"]</code></pre>
+      <div class="install-command">
+        <pre class="output" id="markdownConfig"><code>"markdown.styles": [".vscode/mi77-markdown.css"]</code></pre>
+        <button type="button" class="copy-command"
+                data-copy-command="markdownConfig"
+                aria-label="Copy Markdown configuration"
+                title="Copy configuration">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+            <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+      </div>
       <p class="muted">The preview renders the configured Markdown sample. Python highlighting approximates VS Code tokenization.</p>
-      <a href="{{ base }}vscode/markdown/mi77.css" download>Download the original preset</a>
     </section>
   </div>
   <section class="panel panel-pad">
