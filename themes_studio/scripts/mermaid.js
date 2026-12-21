@@ -1,6 +1,16 @@
 const el = id => document.getElementById(id);
 const theme = JSON.parse(el('studio-data').textContent);
 const source = JSON.parse(el('mermaid-sample').textContent);
+const classNames = new Map(
+    Object.keys(theme.classes).map(name => [name, name]),
+);
+
+const reservedNames = new Set([
+    'default', 'end', 'class', 'classdef', 'style', 'subgraph',
+    'direction', 'click', 'linkstyle', 'graph', 'flowchart',
+    'td', 'tb', 'bt', 'lr', 'rl', 'call', 'href', 'acctitle',
+    'accdescr', 'interpolate',
+]);
 let mode = 'dark';
 let revision = 0;
 let timer;
@@ -46,7 +56,43 @@ function classDefinitions() {
 }
 
 function diagram() {
-    return `${source.trimEnd()}\n\n${classDefinitions()}\n`;
+    const renamed = name => classNames.get(name) ?? name;
+    const sample = source
+        .replace(/"([^"]+)"/g, (_, name) => `"${renamed(name)}"`)
+        .replace(/:::([\w-]+)/g, (_, name) => `:::${renamed(name)}`)
+        .replace(
+            /^([ \t]*class[ \t]+\S+[ \t]+)([\w-]+)/gm,
+            (_, prefix, name) => prefix + renamed(name),
+        );
+
+    return `${sample.trimEnd()}\n\n${classDefinitions()}\n`;
+}
+
+function renameClass(key, name) {
+    const previous = classNames.get(key);
+
+    if (name === previous) return '';
+
+    if (!/^[a-z][a-z0-9_]*$/i.test(name)) {
+        return 'Start with a letter; use letters, digits or underscores.';
+    }
+
+    if (reservedNames.has(name.toLowerCase())) {
+        return 'Choose a name other than a reserved Mermaid keyword.';
+    }
+
+    if (Object.hasOwn(theme.classes, name)) {
+        return 'Class names must be unique.';
+    }
+
+    theme.classes = Object.fromEntries(
+        Object.entries(theme.classes).map(([current, style]) => [
+            current === previous ? name : current, style,
+        ]),
+    );
+    classNames.set(key, name);
+
+    return '';
 }
 
 function exportContent() {
@@ -378,6 +424,7 @@ function colour(parent, name, label, value, change) {
     picker.type = 'color';
     picker.value = value;
     picker.setAttribute('aria-label', description);
+    picker.dataset.fieldLabel = label;
     const hex = document.createElement('input');
     hex.type = 'text';
     hex.className = 'hex-value';
@@ -385,6 +432,7 @@ function colour(parent, name, label, value, change) {
     hex.value = value.toUpperCase();
     hex.spellcheck = false;
     hex.setAttribute('aria-label', `${description} HEX`);
+    hex.dataset.fieldLabel = `${label} HEX`;
 
     picker.addEventListener('input', () => {
         hex.value = picker.value.toUpperCase();
@@ -411,6 +459,7 @@ function number(parent, name, label, value, bounds, change) {
         type: 'number', min, max, step, value,
     });
     input.setAttribute('aria-label', `${name} ${label}`);
+    input.dataset.fieldLabel = label;
     let current = value;
 
     input.addEventListener('input', () => {
@@ -426,12 +475,24 @@ function number(parent, name, label, value, bounds, change) {
     row(parent, label, input);
 }
 
-function classControls(parent, name, style) {
+function classControls(parent, key, style) {
+    let name = classNames.get(key);
     const card = document.createElement('div');
     card.className = 'class-card';
-    const swatch = document.createElement('span');
-    swatch.className = 'class-swatch';
-    swatch.textContent = name;
+    const swatch = document.createElement('input');
+    Object.assign(swatch, {
+        type: 'text',
+        className: 'class-swatch',
+        value: name,
+        spellcheck: false,
+        autocomplete: 'off',
+        title: 'Edit class name',
+    });
+    swatch.setAttribute('aria-label', `Class name: ${name}`);
+    const error = document.createElement('p');
+    error.className = 'class-name-error';
+    error.setAttribute('role', 'status');
+    error.hidden = true;
     const update = () => {
         swatch.style.backgroundColor = style.fill;
         swatch.style.borderColor = style.stroke;
@@ -458,14 +519,53 @@ function classControls(parent, name, style) {
             update();
         },
     );
+    card.append(error);
+
+    swatch.addEventListener('input', () => {
+        error.hidden = true;
+    });
+    swatch.addEventListener('change', () => {
+        const next = swatch.value.trim();
+        const message = renameClass(key, next);
+
+        if (message) {
+            swatch.value = name;
+            error.textContent = message;
+            error.hidden = false;
+            return;
+        }
+
+        name = next;
+        swatch.value = name;
+        error.hidden = true;
+        swatch.setAttribute('aria-label', `Class name: ${name}`);
+
+        for (const input of card.querySelectorAll('[data-field-label]')) {
+            input.setAttribute(
+                'aria-label', `${name} ${input.dataset.fieldLabel}`,
+            );
+        }
+
+        render();
+    });
+    swatch.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            swatch.blur();
+        } else if (event.key === 'Escape') {
+            swatch.value = name;
+            error.hidden = true;
+            swatch.blur();
+        }
+    });
 }
 
 function controls() {
     el('controls').replaceChildren();
     const classes = fieldset('Colour classes');
 
-    for (const [name, style] of Object.entries(theme.classes)) {
-        classControls(classes, name, style);
+    for (const [key, name] of classNames) {
+        classControls(classes, key, theme.classes[name]);
     }
 }
 

@@ -135,8 +135,10 @@
 }
 
 .class-swatch {
-    display: grid;
-    place-items: center;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 30px;
     min-height: 30px;
     padding: 5px 4px;
     border: 1px solid;
@@ -144,6 +146,22 @@
     text-align: center;
     font-size: 12px;
     font-weight: 600;
+}
+
+.class-swatch:focus-visible {
+    outline: 2px solid var(--studio-purple);
+    outline-offset: 2px;
+}
+
+.class-name-error {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--studio-pink);
+    font-size: 11px;
+}
+
+.class-name-error[hidden] {
+    display: none;
 }
 
 .class-card .control-row {

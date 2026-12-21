@@ -34,7 +34,7 @@ Include the following configuration in `settings.json`:
 
 ```json
 "markdown.styles": [
-    "https://mirabelleding.github.io/MI77-ThemesStudio/editor/markdown/mi77.css"
+    "https://mirabelleding.github.io/MI77-ThemesStudio/vscode/markdown/mi77.css"
 ]
 ```
 The `markdown.styles` setting accepts HTTPS URLs and workspace-relative
