@@ -2,7 +2,7 @@ import json
 from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import pytest
 from themes_studio import build as builder
@@ -12,12 +12,12 @@ class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
-        self.studio_links = []
-        self.in_studio_nav = False
         self.ids = []
         self.copy_targets = []
-        self.data = []
-        self.read_data = False
+        self.navigation = []
+        self.scripts = {}
+        self.links = None
+        self.script_id = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -28,154 +28,199 @@ class PageParser(HTMLParser):
             if url:
                 self.urls.append(url)
 
-        if tag == "button" and "data-copy-command" in attrs:
-            self.copy_targets.append(attrs["data-copy-command"])
-
-        if tag == "nav" and attrs.get("id") == "studioNav":
-            self.in_studio_nav = True
-
-        if tag == "a" and self.in_studio_nav:
-            self.studio_links.append(attrs)
-
         if "id" in attrs:
             self.ids.append(attrs["id"])
 
-        if tag == "script" and attrs.get("id") == "studio-data":
-            self.read_data = True
+        if "data-copy-command" in attrs:
+            self.copy_targets.append(attrs["data-copy-command"])
+
+        if tag == "nav":
+            self.links = []
+            self.navigation.append((attrs, self.links))
+
+        if tag == "a" and self.links is not None:
+            self.links.append(attrs)
+
+        if (
+            tag == "script"
+            and attrs.get("type") == "application/json"
+        ):
+            self.script_id = attrs["id"]
+            self.scripts[self.script_id] = []
 
     def handle_data(self, data):
-        if self.read_data:
-            self.data.append(data)
+        if self.script_id is not None:
+            self.scripts[self.script_id].append(data)
 
     def handle_endtag(self, tag):
         if tag == "nav":
-            self.in_studio_nav = False
+            self.links = None
 
         if tag == "script":
-            self.read_data = False
+            self.script_id = None
 
 
-@pytest.fixture
-def site(tmp_path, monkeypatch):
-    monkeypatch.setattr(builder, "OUTPUT", tmp_path / "site")
+def parse_page(path: Path) -> PageParser:
+    parser = PageParser()
+    parser.feed(path.read_text(encoding="utf-8"))
+    parser.close()
 
-    return builder.build()
+    return parser
+
+
+def verify_navigation(
+    path: Path,
+    links: list[dict],
+    expected: set[Path],
+    active: Path,
+) -> None:
+    destinations = [
+        (path.parent / link["href"]).resolve()
+        for link in links
+    ]
+    assert len(destinations) == len(set(destinations))
+    assert set(destinations) == expected
+    assert [
+        destination
+        for link, destination in zip(links, destinations)
+        if link.get("aria-current") in {"true", "page"}
+    ] == [active]
 
 
 @pytest.mark.parametrize("route,page,_", builder.PAGES)
 def test_pages(site: Path, route: str, page: str, _: str):
     path = site / route / "index.html"
-    parser = PageParser()
-    parser.feed(path.read_text(encoding="utf-8"))
-    data = json.loads("".join(parser.data))
+    parser = parse_page(path)
+    data = {
+        name: json.loads("".join(content))
+        for name, content in parser.scripts.items()
+    }
 
-    assert data
     assert len(parser.ids) == len(set(parser.ids))
-    assert "studioNav" in parser.ids
-    assert len(parser.studio_links) == 3
-    assert set(parser.copy_targets).issubset(parser.ids)
+    assert set(parser.copy_targets) <= set(parser.ids)
+    assert all(data.values())
 
-    destinations = {
-        (path.parent / link["href"]).resolve()
-        for link in parser.studio_links
-    }
-    assert destinations == {
-        site / "terminal",
-        site / "editor/vscode",
-        site / "beyond",
-    }
+    if page == "beyond":
+        assert data["studio-data"] == {
+            "projects": list(builder.PROJECTS),
+        }
 
-    active = [
-        (
-            path.parent / link["href"]
-        ).resolve()
-        for link in parser.studio_links
-        if link.get("aria-current") == "true"
-    ]
-    expected = (
-        site / {
-            "terminal": "terminal",
-            "beyond": "beyond",
-        }.get(page, "editor/vscode")
-    )
-    assert active == [expected]
+        for project in builder.PROJECTS:
+            assert {
+                project["repository"],
+                project["package"],
+                project["preview"],
+            } <= set(parser.urls)
+
+            if thumbnail := project.get("thumbnail"):
+                assert any(
+                    Path(urlsplit(url).path).name == thumbnail
+                    for url in parser.urls
+                )
+
+        assert len(parser.copy_targets) == len(builder.PROJECTS)
+
+    else:
+        name = "vscode" if page == "editor" else page
+        source = builder.STUDIO / "themes" / f"{name}.json"
+
+        assert data["studio-data"] == json.loads(
+            source.read_text(encoding="utf-8"),
+        )
 
     for url in parser.urls:
         parsed = urlsplit(url)
 
-        if (
-            parsed.scheme
-            or parsed.netloc
-            or not parsed.path
-        ):
+        if parsed.scheme or parsed.netloc or not parsed.path:
             continue
 
-        destination = (path.parent / parsed.path).resolve()
+        destination = (
+            path.parent / unquote(parsed.path)
+        ).resolve()
 
-        assert destination.is_relative_to(site)
+        assert destination.is_relative_to(site), url
         assert destination.exists(), url
 
-    if page == "editor":
-        assert set(data) == {"workbench", "syntax", "fallback"}
-        assert "JSON Property Name" in data["fallback"]
+        if destination.is_dir():
+            assert (destination / "index.html").is_file(), url
 
-    elif page == "terminal":
-        assert data["presets"]
+        if destination.is_relative_to(site / "assets"):
+            version = sha256(
+                destination.read_bytes(),
+            ).hexdigest()[:12]
+            assert parse_qs(parsed.query).get("v") == [version], url
 
-    elif page == "markdown":
-        assert {"dark", "light", "typography"}.issubset(data)
 
-    elif page == "mermaid":
-        assert data["name"]
-        assert data["classes"]
+@pytest.mark.parametrize("route,page,_", builder.PAGES)
+def test_navigation(
+    site: Path,
+    route: str,
+    page: str,
+    _: str
+):
+    path = site / route / "index.html"
+    parser = parse_page(path)
+    studios = {
+        Path(registered).parts[0] + "/"
+        for registered, _, _ in builder.PAGES
+    }
+    destinations = {
+        studio: site / builder.REDIRECTS.get(studio, studio)
+        for studio in studios
+    }
+    studio = Path(route).parts[0] + "/"
+    primary = [
+        links
+        for attrs, links in parser.navigation
+        if attrs.get("id") == "studioNav"
+    ]
 
-        for style in data["classes"].values():
-            assert set(style) == {
-                "fill", "stroke",
-                "text", "strokeWidth",
-            }
+    assert len(primary) == 1
+    verify_navigation(
+        path,
+        primary[0],
+        set(destinations.values()),
+        destinations[studio],
+    )
 
-        source = (
-            builder.STUDIO / "previews/diagram.mmd"
-        ).read_text(encoding="utf-8")
+    members = {
+        site / registered
+        for registered, _, _ in builder.PAGES
+        if registered.startswith(studio)
+    }
+    tabs = [
+        links
+        for attrs, links in parser.navigation
+        if "studio-tabs" in attrs.get("class", "").split()
+    ]
 
-        for name in data["classes"]:
-            assert (
-                f":::{name}" in source
-                or f"class {name} {name}" in source
-            )
-
-        assert "palette" not in parser.ids
-        assert "activeTheme" not in parser.ids
-
-    elif page == "beyond":
-        assert data["projects"]
-        assert len(parser.copy_targets) == len(data["projects"])
-
-        for project in data["projects"]:
-            assert project["repository"] in parser.urls
-            assert project["package"] in parser.urls
-            assert project["preview"] in parser.urls
-            assert (
-                site / "assets/previews" / project["thumbnail"]
-            ).is_file()
-
-    if page in {"markdown", "mermaid"}:
-        assert "reset" not in parser.ids
+    if len(members) > 1:
+        assert len(tabs) == 1
+        verify_navigation(path, tabs[0], members, site / route)
+        assert f"{page}-sample" in parser.scripts
 
 
 @pytest.mark.parametrize(
     "route", ("editor/markdown", "vscode/markdown"),
 )
-def test_static_stylesheet_preserved(site, route):
-    for name in ("mi77.css", "preview.png"):
-        source = builder.ROOT / "vscode/markdown" / name
-        destination = site / route / name
+def test_stylesheet_assets(site: Path, route: str):
+    source = builder.ROOT / "vscode/markdown"
 
-        assert destination.read_bytes() == source.read_bytes()
+    for path in source.rglob("*"):
+        relative = path.relative_to(source)
+
+        if (
+            not path.is_file()
+            or path.name == "index.html"
+            or "__pycache__" in relative.parts
+        ):
+            continue
+
+        destination = site / route / relative
+        assert destination.read_bytes() == path.read_bytes()
 
 
-def test_redirects(site):
+def test_redirects(site: Path):
     assert builder.REDIRECTS[""] == "editor/vscode/"
 
     for route, target in builder.REDIRECTS.items():
@@ -188,54 +233,68 @@ def test_redirects(site):
         assert (path.parent / base / target / "index.html").is_file()
 
 
-def test_rebuild(site):
-    assert builder.build() == site
-    assert (
-        site / "editor/vscode/index.html"
-    ).is_file()
-
-
-def test_beyond_preview_assets(site):
+def test_beyond_previews(site: Path, cv_pages):
     source = builder.STUDIO / "previews/beyond"
+    previews = site / "assets/previews"
 
     for path in source.iterdir():
-        destination = site / "assets/previews" / path.name
+        if path.is_file():
+            assert (
+                previews / path.name
+            ).read_bytes() == path.read_bytes()
 
-        assert destination.read_bytes() == path.read_bytes()
+    for name, content in cv_pages.items():
+        assert (previews / name).read_bytes() == content
+
+    parser = parse_page(site / "beyond/index.html")
+    rendered = [
+        Path(urlsplit(url).path).name
+        for url in parser.urls
+        if Path(urlsplit(url).path).name in cv_pages
+    ]
+    assert rendered == list(cv_pages)
 
 
-def test_refresh_preview(tmp_path, monkeypatch):
-    monkeypatch.setattr(builder, "OUTPUT", tmp_path / "site")
+def snapshot(directory: Path) -> dict[Path, bytes]:
+    return {
+        path.relative_to(directory): path.read_bytes()
+        for path in directory.rglob("*")
+        if path.is_file()
+    }
 
-    refreshed = b"updated thumbnail"
-    pages = ("cvrender-1.jpg", "cvrender-2.jpg")
 
-    def refresh(directory: Path) -> None:
-        for name in pages:
-            (directory / name).write_bytes(refreshed)
+def test_rebuild(site: Path):
+    before = snapshot(site)
+    (site / "obsolete.txt").touch()
 
-    monkeypatch.setattr(builder, "refresh_cv_thumbnails", refresh)
-    site = builder.build(refresh_previews=True)
+    assert builder.build() == site
+    assert snapshot(site) == before
 
-    version = sha256(refreshed).hexdigest()[:12]
-    page = (site / "beyond/index.html").read_text(encoding="utf-8")
 
-    for name in pages:
-        assert (
-            site / "assets/previews" / name
-        ).read_bytes() == refreshed
+def test_failed_preview_preserves_output(site: Path, monkeypatch):
+    before = snapshot(site)
+    monkeypatch.setattr(
+        builder, "refresh_cv_thumbnails", lambda directory: None,
+    )
 
-        assert f"{name}?v={version}" in page
+    with pytest.raises(RuntimeError, match="No CVRender preview"):
+        builder.build()
+
+    assert snapshot(site) == before
 
 
 def test_unowned_output(tmp_path, monkeypatch):
     output = tmp_path / "site"
     output.mkdir()
-    (output / "keep.txt").write_text("Keep")
-
+    (output / "keep.txt").write_text("Keep", encoding="utf-8")
+    before = snapshot(output)
     monkeypatch.setattr(builder, "OUTPUT", output)
+    monkeypatch.setattr(
+        builder, "refresh_cv_thumbnails",
+        lambda directory: pytest.fail("Generated unowned output"),
+    )
 
     with pytest.raises(ValueError, match="unowned"):
         builder.build()
 
-    assert (output / "keep.txt").read_text() == "Keep"
+    assert snapshot(output) == before
