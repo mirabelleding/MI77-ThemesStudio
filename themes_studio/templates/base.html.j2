@@ -22,7 +22,8 @@
       </div>
       <nav class="studio-nav" id="studioNav" aria-label="Studios">
         <a href="{{ base }}terminal/"{% if page == 'terminal' %} aria-current="true"{% endif %}>Terminal</a>
-        <a href="{{ base }}editor/vscode/"{% if page != 'terminal' %} aria-current="true"{% endif %}>Editor</a>
+        <a href="{{ base }}editor/vscode/"{% if page in ('editor', 'markdown', 'mermaid') %} aria-current="true"{% endif %}>Editor</a>
+        <a href="{{ base }}beyond/"{% if page == 'beyond' %} aria-current="true"{% endif %}>Beyond</a>
       </nav>
     </header>
     {% block content %}{% endblock %}

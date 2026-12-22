@@ -1,0 +1,72 @@
+{% extends "base.html.j2" %}
+{% from "components.html.j2" import copy_command %}
+{% block styles %}
+<link rel="stylesheet" href="{{ base }}assets/css/document.css?v={{ versions['document.css'] }}">
+<link rel="stylesheet" href="{{ base }}assets/css/beyond.css?v={{ versions['beyond.css'] }}">
+{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">MI77-LAB / BEYOND</p>
+  <h1>MI77-Themes.<br><span>Beyond the palette.</span></h1>
+  <p class="subtitle">Open-source tools built around usability,
+    adaptability and coherent design.</p>
+</section>
+<main class="beyond-projects">
+  {% for project in data.projects %}
+  <article class="panel beyond-project">
+    <figure class="beyond-preview">
+      <figcaption>
+        <span>Preview</span>
+        <a href="{{ project.preview }}"
+           target="_blank" rel="noopener noreferrer">
+          {{ project.preview_label }} <span aria-hidden="true">↗</span>
+        </a>
+      </figcaption>
+      <div class="beyond-thumbnail"{% if project.id == 'websitize' %} id="websitePreview"{% endif %}>
+          {% set images = cv_pages if project.id == 'cvrender' else [project.thumbnail] %}
+
+          {% for image in images %}
+          <img src="{{ base }}assets/previews/{{ image }}?v={{ versions[image] }}"
+              alt="{{ project.name }} preview"
+              loading="lazy">
+          {% endfor %}
+        {% if project.id == 'websitize' %}
+        <iframe title="Websitize documentation preview"
+                data-src="{{ project.preview }}"
+                sandbox="allow-same-origin allow-scripts"></iframe>
+        {% endif %}
+      </div>
+    </figure>
+    <div class="beyond-details">
+      <h2>{{ project.name }}</h2>
+      <p>{{ project.description }}</p>
+      {{ copy_command(
+        project.id ~ "Install", project.command,
+        "Copy " ~ project.name ~ " installation command"
+      ) }}
+      <div class="actions">
+        <a class="button beyond-link repository-link"
+           href="{{ project.repository }}"
+           target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>
+          </svg>
+          View repository on GitHub <span aria-hidden="true">↗</span>
+        </a>
+        <a class="button beyond-link"
+           href="{{ project.package }}"
+           target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4m-9 4L3 8m9 4v9"/>
+          </svg>
+          View package on PyPI <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</main>
+{% endblock %}
+{% block scripts %}
+<script src="{{ base }}assets/js/beyond.js?v={{ versions['beyond.js'] }}"></script>
+{% endblock %}

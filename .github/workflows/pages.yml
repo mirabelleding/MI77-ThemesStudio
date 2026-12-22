@@ -25,6 +25,13 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
       - run: uv run python -m themes_studio.build
+        if: github.event_name == 'pull_request'
+      - name: Build website with current CVRender preview
+        if: github.event_name != 'pull_request'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          uv run python -m themes_studio.build --refresh-previews
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

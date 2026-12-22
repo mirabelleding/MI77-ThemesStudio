@@ -1,4 +1,5 @@
 import json
+from hashlib import sha256
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -14,17 +15,21 @@ class PageParser(HTMLParser):
         self.studio_links = []
         self.in_studio_nav = False
         self.ids = []
+        self.copy_targets = []
         self.data = []
         self.read_data = False
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
 
-        if tag in {"link", "script", "a"}:
+        if tag in {"link", "script", "a", "img", "iframe"}:
             url = attrs.get("href") or attrs.get("src")
 
             if url:
                 self.urls.append(url)
+
+        if tag == "button" and "data-copy-command" in attrs:
+            self.copy_targets.append(attrs["data-copy-command"])
 
         if tag == "nav" and attrs.get("id") == "studioNav":
             self.in_studio_nav = True
@@ -67,7 +72,8 @@ def test_pages(site: Path, route: str, page: str, _: str):
     assert data
     assert len(parser.ids) == len(set(parser.ids))
     assert "studioNav" in parser.ids
-    assert len(parser.studio_links) == 2
+    assert len(parser.studio_links) == 3
+    assert set(parser.copy_targets).issubset(parser.ids)
 
     destinations = {
         (path.parent / link["href"]).resolve()
@@ -76,6 +82,7 @@ def test_pages(site: Path, route: str, page: str, _: str):
     assert destinations == {
         site / "terminal",
         site / "editor/vscode",
+        site / "beyond",
     }
 
     active = [
@@ -86,8 +93,10 @@ def test_pages(site: Path, route: str, page: str, _: str):
         if link.get("aria-current") == "true"
     ]
     expected = (
-        site / "terminal" if page == "terminal"
-        else site / "editor/vscode"
+        site / {
+            "terminal": "terminal",
+            "beyond": "beyond",
+        }.get(page, "editor/vscode")
     )
     assert active == [expected]
 
@@ -116,7 +125,7 @@ def test_pages(site: Path, route: str, page: str, _: str):
     elif page == "markdown":
         assert {"dark", "light", "typography"}.issubset(data)
 
-    else:
+    elif page == "mermaid":
         assert data["name"]
         assert data["classes"]
 
@@ -138,6 +147,18 @@ def test_pages(site: Path, route: str, page: str, _: str):
 
         assert "palette" not in parser.ids
         assert "activeTheme" not in parser.ids
+
+    elif page == "beyond":
+        assert data["projects"]
+        assert len(parser.copy_targets) == len(data["projects"])
+
+        for project in data["projects"]:
+            assert project["repository"] in parser.urls
+            assert project["package"] in parser.urls
+            assert project["preview"] in parser.urls
+            assert (
+                site / "assets/previews" / project["thumbnail"]
+            ).is_file()
 
     if page in {"markdown", "mermaid"}:
         assert "reset" not in parser.ids
@@ -172,6 +193,39 @@ def test_rebuild(site):
     assert (
         site / "editor/vscode/index.html"
     ).is_file()
+
+
+def test_beyond_preview_assets(site):
+    source = builder.STUDIO / "previews/beyond"
+
+    for path in source.iterdir():
+        destination = site / "assets/previews" / path.name
+
+        assert destination.read_bytes() == path.read_bytes()
+
+
+def test_refresh_preview(tmp_path, monkeypatch):
+    monkeypatch.setattr(builder, "OUTPUT", tmp_path / "site")
+
+    refreshed = b"updated thumbnail"
+    pages = ("cvrender-1.jpg", "cvrender-2.jpg")
+
+    def refresh(directory: Path) -> None:
+        for name in pages:
+            (directory / name).write_bytes(refreshed)
+
+    monkeypatch.setattr(builder, "refresh_cv_thumbnails", refresh)
+    site = builder.build(refresh_previews=True)
+
+    version = sha256(refreshed).hexdigest()[:12]
+    page = (site / "beyond/index.html").read_text(encoding="utf-8")
+
+    for name in pages:
+        assert (
+            site / "assets/previews" / name
+        ).read_bytes() == refreshed
+
+        assert f"{name}?v={version}" in page
 
 
 def test_unowned_output(tmp_path, monkeypatch):

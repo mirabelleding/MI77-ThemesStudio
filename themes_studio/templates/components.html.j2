@@ -6,6 +6,20 @@
 </nav>
 {%- endmacro %}
 
+{% macro copy_command(identifier, command, label) -%}
+<div class="install-command">
+  <pre class="output"><code id="{{ identifier }}">{{ command }}</code></pre>
+  <button type="button" class="copy-command"
+          data-copy-command="{{ identifier }}"
+          aria-label="{{ label }}" title="Copy command">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="8" width="13" height="13" rx="2"></rect>
+      <path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>
+    </svg>
+  </button>
+</div>
+{%- endmacro %}
+
 {% macro preview_theme() -%}
 <button id="previewTheme" class="preview-theme" type="button"
         data-mode="dark" aria-label="Switch to light preview"

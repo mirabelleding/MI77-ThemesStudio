@@ -17,6 +17,17 @@ Supports Bash terminal prompts, VS Code editor themes, Markdown preview styling,
 - [Markdown](https://mirabelleding.github.io/MI77-ThemesStudio/editor/markdown/)
 - [Mermaid](https://mirabelleding.github.io/MI77-ThemesStudio/editor/mermaid/)
 
+### Beyond
+
+- [Beyond](https://mirabelleding.github.io/MI77-ThemesStudio/beyond/) — Websitize and CVRender.
+
+The deployment refreshes the CVRender thumbnail from its upstream PDF.
+To refresh it locally with Poppler installed:
+
+```bash
+uv run python -m themes_studio.build --refresh-previews
+```
+
 ### Documentation
 
 - **[VS Code](./vscode/)** — Interface color customization, semantic tokens, TextMate scopes, and Markdown preview styling.

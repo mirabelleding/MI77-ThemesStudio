@@ -590,9 +590,6 @@ a:hover {
 .color-list {
   display: grid;
   gap: 8px;
-  max-height: 548px;
-  overflow: auto;
-  padding-right: 2px
 }
 
 .color-item {
@@ -800,9 +797,6 @@ a:hover {
     max-width: 840px
   }
 
-  .color-list {
-    max-height: 440px
-  }
 }
 
 @media(max-width:600px) {
