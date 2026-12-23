@@ -28,10 +28,7 @@ jobs:
       - run: uv run pytest
 
       - name: Build website
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y poppler-utils
-          uv run python -m themes_studio.build
+        run: uv run python -m themes_studio.build
 
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

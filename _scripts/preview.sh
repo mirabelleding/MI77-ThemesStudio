@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 PORT="${1:-7777}"
 URL="http://localhost:${PORT}"
 
-uv run python -m themes_studio.build --refresh-previews
+uv run python -m themes_studio.build
 
 uv run python -m http.server "$PORT" \
     --bind 127.0.0.1 \

@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import pytest
+from jinja2 import TemplateNotFound
 from themes_studio import build as builder
 
 
@@ -12,6 +13,7 @@ class PageParser(HTMLParser):
     def __init__(self):
         super().__init__()
         self.urls = []
+        self.preview_sources = []
         self.ids = []
         self.copy_targets = []
         self.navigation = []
@@ -27,6 +29,9 @@ class PageParser(HTMLParser):
 
             if url:
                 self.urls.append(url)
+
+        if tag == "iframe" and "data-src" in attrs:
+            self.preview_sources.append(attrs["data-src"])
 
         if "id" in attrs:
             self.ids.append(attrs["id"])
@@ -111,12 +116,6 @@ def test_pages(site: Path, route: str, page: str, _: str):
                 project["package"],
                 project["preview"],
             } <= set(parser.urls)
-
-            if thumbnail := project.get("thumbnail"):
-                assert any(
-                    Path(urlsplit(url).path).name == thumbnail
-                    for url in parser.urls
-                )
 
         assert len(parser.copy_targets) == len(builder.PROJECTS)
 
@@ -233,26 +232,16 @@ def test_redirects(site: Path):
         assert (path.parent / base / target / "index.html").is_file()
 
 
-def test_beyond_previews(site: Path, cv_pages):
+def test_beyond_previews(site: Path):
     source = builder.STUDIO / "previews/beyond"
     previews = site / "assets/previews"
-
-    for path in source.iterdir():
-        if path.is_file():
-            assert (
-                previews / path.name
-            ).read_bytes() == path.read_bytes()
-
-    for name, content in cv_pages.items():
-        assert (previews / name).read_bytes() == content
-
     parser = parse_page(site / "beyond/index.html")
-    rendered = [
-        Path(urlsplit(url).path).name
-        for url in parser.urls
-        if Path(urlsplit(url).path).name in cv_pages
+
+    assert snapshot(previews) == snapshot(source)
+    assert parser.preview_sources == [
+        project.get("pdf_url", project["preview"])
+        for project in builder.PROJECTS
     ]
-    assert rendered == list(cv_pages)
 
 
 def snapshot(directory: Path) -> dict[Path, bytes]:
@@ -271,13 +260,14 @@ def test_rebuild(site: Path):
     assert snapshot(site) == before
 
 
-def test_failed_preview_preserves_output(site: Path, monkeypatch):
+def test_failed_build_preserves_output(site: Path, monkeypatch):
     before = snapshot(site)
     monkeypatch.setattr(
-        builder, "refresh_cv_thumbnails", lambda directory: None,
+        builder, "PAGES",
+        (*builder.PAGES, ("broken/", "editor", "missing.html.j2")),
     )
 
-    with pytest.raises(RuntimeError, match="No CVRender preview"):
+    with pytest.raises(TemplateNotFound):
         builder.build()
 
     assert snapshot(site) == before
@@ -289,10 +279,6 @@ def test_unowned_output(tmp_path, monkeypatch):
     (output / "keep.txt").write_text("Keep", encoding="utf-8")
     before = snapshot(output)
     monkeypatch.setattr(builder, "OUTPUT", output)
-    monkeypatch.setattr(
-        builder, "refresh_cv_thumbnails",
-        lambda directory: pytest.fail("Generated unowned output"),
-    )
 
     with pytest.raises(ValueError, match="unowned"):
         builder.build()

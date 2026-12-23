@@ -22,20 +22,21 @@
           {{ project.preview_label }} <span aria-hidden="true">↗</span>
         </a>
       </figcaption>
-      <div class="beyond-thumbnail"{% if project.id == 'websitize' %} id="websitePreview"{% endif %}>
-          {% set images = cv_pages if project.id == 'cvrender' else [project.thumbnail] %}
-
-          {% for image in images %}
-          <img src="{{ base }}assets/previews/{{ image }}?v={{ versions[image] }}"
-              alt="{{ project.name }} preview"
-              loading="lazy">
-          {% endfor %}
-        {% if project.id == 'websitize' %}
-        <iframe title="Websitize documentation preview"
-                data-src="{{ project.preview }}"
-                sandbox="allow-same-origin allow-scripts"></iframe>
-        {% endif %}
+      {% if project.pdf_url is defined %}
+      <div class="beyond-thumbnail" id="pdfPreview">
+        <p class="preview-status" role="status">Loading PDF…</p>
+        <iframe title="{{ project.name }} PDF preview"
+                data-src="{{ project.pdf_url }}" hidden></iframe>
       </div>
+      {% else %}
+        <div class="beyond-thumbnail" id="websitePreview">
+            <p class="preview-status" role="status">Loading website…</p>
+            <iframe title="Websitize documentation preview"
+                    data-src="{{ project.preview }}"
+                    sandbox="allow-same-origin allow-scripts"
+                    hidden></iframe>
+        </div>
+      {% endif %}
     </figure>
     <div class="beyond-details">
       <h2>{{ project.name }}</h2>
@@ -51,7 +52,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16"/>
           </svg>
-          View repository on GitHub <span aria-hidden="true">↗</span>
+          GitHub Repository <span aria-hidden="true">↗</span>
         </a>
         <a class="button beyond-link"
            href="{{ project.package }}"
@@ -59,7 +60,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9 9-4m-9 4L3 8m9 4v9"/>
           </svg>
-          View package on PyPI <span aria-hidden="true">↗</span>
+          PyPI Package <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>

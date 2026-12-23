@@ -7,7 +7,7 @@ from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
-from themes_studio.beyond import PROJECTS, refresh_cv_thumbnails
+from themes_studio.beyond import PROJECTS
 from themes_studio.preview import editor_sample, markdown_sample
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,27 +87,6 @@ def build() -> Path:
             STUDIO / "scripts",
             staging / "assets/js",
         )
-        thumbnails = staging / "assets/previews"
-        shutil.copytree(STUDIO / "previews/beyond", thumbnails)
-
-        refresh_cv_thumbnails(thumbnails)
-
-        cv_pages = [
-            path.name
-            for path in sorted(
-                thumbnails.glob("cvrender-*.svg"),
-                key=lambda path: int(path.stem.rsplit("-", 1)[-1]),
-            )
-        ]
-
-        if not cv_pages:
-            raise RuntimeError("No CVRender preview pages generated.")
-
-        versions.update({
-            path.name: sha256(path.read_bytes()).hexdigest()[:12]
-            for path in thumbnails.iterdir()
-            if path.is_file()
-        })
 
         for route in ("editor/markdown", "vscode/markdown"):
             shutil.copytree(
@@ -133,7 +112,6 @@ def build() -> Path:
                 page=page,
                 route=route,
                 data=data,
-                cv_pages=cv_pages,
                 stylesheet=stylesheet,
                 versions=versions,
                 editor_lines=editor_lines,

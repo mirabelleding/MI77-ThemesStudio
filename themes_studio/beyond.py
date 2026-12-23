@@ -1,8 +1,3 @@
-import shutil
-import subprocess
-from pathlib import Path
-from urllib.request import urlopen
-
 CV_PDF = (
     "https://raw.githubusercontent.com/mirabelleding/CVRender/"
     "main/examples/previews/custom.pdf"
@@ -22,7 +17,6 @@ PROJECTS = (
         "package": "https://pypi.org/project/websitize/",
         "preview": "https://mirabelleding.github.io/Websitize/",
         "preview_label": "Open website",
-        "thumbnail": "websitize.png",   # fall back
     },
     {
         "id": "cvrender",
@@ -40,40 +34,6 @@ PROJECTS = (
             "main/examples/previews/custom.pdf"
         ),
         "preview_label": "Open PDF",
+        "pdf_url": CV_PDF,
     },
 )
-
-
-def refresh_cv_thumbnails(directory: Path) -> None:
-    with urlopen(CV_PDF, timeout=30) as response:
-        pdf = response.read()
-
-    info = subprocess.run(
-        ["pdfinfo", "-"],
-        input=pdf,
-        capture_output=True,
-        check=True,
-        timeout=30,
-    ).stdout.decode()
-
-    page_count = next(
-        int(line.split(":", 1)[1])
-        for line in info.splitlines()
-        if line.startswith("Pages:")
-    )
-
-    for page in range(1, page_count + 1):
-        subprocess.run(
-            [
-                "pdftocairo",
-                "-svg",
-                "-f", str(page),
-                "-l", str(page),
-                "-",
-                str(directory / f"cvrender-{page}.svg"),
-            ],
-            input=pdf,
-            capture_output=True,
-            check=True,
-            timeout=30,
-        )
